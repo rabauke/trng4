@@ -31,7 +31,6 @@
 // OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "mwc128x32.hpp"
-#include "minstd.hpp"
 
 namespace trng {
 
@@ -64,8 +63,13 @@ namespace trng {
   }
 
   void mwc128x32::seed(unsigned long s) {
-    minstd R(s);
-    seed(R);
+    uint64_t z{s};
+    S.x = static_cast<result_type>(mwc_detail::splitmix64(z) >> 32u);
+    S.y = static_cast<result_type>(mwc_detail::splitmix64(z) >> 32u);
+    S.z = static_cast<result_type>(mwc_detail::splitmix64(z) >> 32u);
+    S.c = 1u + static_cast<result_type>(
+                    (static_cast<uint64_t>(mwc_detail::splitmix64(z) >> 32u) * (mult - 2u)) >>
+                    32u);
   }
 
   void mwc128x32::seed(result_type x, result_type y, result_type z, result_type c) {

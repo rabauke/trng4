@@ -46,6 +46,14 @@ namespace trng {
   // limb first) and the arithmetic needs neither division nor 128-bit integer types.
   namespace mwc_detail {
 
+    // The standard SplitMix64 output function.
+    inline uint64_t splitmix64(uint64_t &state) {
+      uint64_t z{(state += 0x9e3779b97f4a7c15ull)};
+      z = (z ^ (z >> 30u)) * 0xbf58476d1ce4e5b9ull;
+      z = (z ^ (z >> 27u)) * 0x94d049bb133111ebull;
+      return z ^ (z >> 31u);
+    }
+
     // hi * 2^64 + lo = a * b + c
     TRNG_CUDA_ENABLE
     inline void mul_add(const uint64_t a, const uint64_t b, const uint64_t c, uint64_t &hi,

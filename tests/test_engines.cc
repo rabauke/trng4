@@ -745,6 +745,21 @@ TEMPLATE_TEST_CASE("mwc engines carry and seeding", "", trng::mwc64x32, trng::mw
   }
 }
 
+TEMPLATE_TEST_CASE("mwc scalar seeds avoid doubled-seed correlations", "", trng::mwc64x32,
+                   trng::mwc128x32, trng::mwc128x, trng::mwc192x) {
+  using R = TestType;
+  const typename R::result_type mask{R::max() >> 1u};
+  int correlated_pairs{0};
+  for (unsigned long s{1}; s <= 1000; ++s) {
+    R r1{s}, r2{2 * s};
+    int shifted{0};
+    for (int i{0}; i < 1000; ++i)
+      shifted += (r2() >> 1u) == (r1() & mask);
+    correlated_pairs += shifted > 250;
+  }
+  REQUIRE(correlated_pairs == 0);
+}
+
 
 TEMPLATE_TEST_CASE("mwc engines jump", "", trng::mwc64x32, trng::mwc128x32, trng::mwc128x,
                    trng::mwc192x) {
