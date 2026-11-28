@@ -35,6 +35,9 @@
 #define TRNG_UINT128_HPP
 
 #include <cstdint>
+#if defined _MSC_VER && (defined _M_X64 || defined _M_AMD64) && !defined _M_ARM64EC
+#include <intrin.h>
+#endif
 #if defined _MSC_VER && __cplusplus <= 201703
 #include <ciso646>
 #endif
@@ -48,9 +51,7 @@ namespace trng {
   namespace impl {
 
     template<typename T, typename TRAIT, typename UINT128>
-    std::basic_ostream<T,
-        TRAIT> &operator<<(std::basic_ostream<T,
-        TRAIT> &out, UINT128 value) {
+    std::basic_ostream<T, TRAIT> &operator<<(std::basic_ostream<T, TRAIT> &out, UINT128 value) {
       const T zero_c{static_cast<T>('0')};
       const UINT128 zero{0};
       const UINT128 ten{10};
@@ -147,9 +148,7 @@ namespace trng {
 
 
     template<typename T, typename TRAIT, typename UINT128>
-    std::basic_istream<T,
-        TRAIT> &operator>>(std::basic_istream<T,
-        TRAIT> &in, UINT128 &value) {
+    std::basic_istream<T, TRAIT> &operator>>(std::basic_istream<T, TRAIT> &in, UINT128 &value) {
       const auto stream_flags{in.flags()};
 
       const auto is_dec_digit = [](typename TRAIT::int_type c) -> bool {
@@ -205,12 +204,11 @@ namespace trng {
             result += oct_digit_to_uint128(in.get());
           }
           value = result;
-        }
-          break;
+        } break;
         case std::ios_base::dec:
         default: {
           const UINT128 mult_overflow{0x1999999999999999,
-                                      0x999999999999999a};  // ceil(2^128 / 10)
+                                      0x999999999999999a};            // ceil(2^128 / 10)
           const UINT128 max{0xffffffffffffffff, 0xffffffffffffffff};  // 2^128 - 1
           if (not is_dec_digit(in.peek())) {
             in.setstate(std::ios_base::failbit);
@@ -231,8 +229,7 @@ namespace trng {
             result += next_digit;
           }
           value = result;
-        }
-          break;
+        } break;
         case std::ios_base::hex: {
           const UINT128 mult_overflow{0x1000000000000000, 0x000000000000000};  // 2^128 / 16
           if (not is_hex_digit(in.peek())) {
@@ -255,14 +252,13 @@ namespace trng {
             ++pos;
           }
           value = result;
-        }
-          break;
+        } break;
       }
 
       return in;
     }
 
-  }
+  }  // namespace impl
 
 
   namespace optimized_impl {
@@ -294,55 +290,31 @@ namespace trng {
         return static_cast<std::uint64_t>(value & 0xffffffffffffffff);
       }
 
-      std::uint64_t hi() const {
-        return static_cast<std::uint64_t>(value >> 64);
-      }
+      std::uint64_t hi() const { return static_cast<std::uint64_t>(value >> 64); }
 
-      explicit operator std::uint64_t() const {
-        return static_cast<std::uint64_t>(value);
-      }
+      explicit operator std::uint64_t() const { return static_cast<std::uint64_t>(value); }
 
-      explicit operator float() const {
-        return static_cast<float>(value);
-      }
+      explicit operator float() const { return static_cast<float>(value); }
 
-      explicit operator double() const {
-        return static_cast<double>(value);
-      }
+      explicit operator double() const { return static_cast<double>(value); }
 
-      explicit operator long double() const {
-        return static_cast<long double>(value);
-      }
+      explicit operator long double() const { return static_cast<long double>(value); }
 
-      friend inline bool operator==(uint128 a, uint128 b) {
-        return a.value == b.value;
-      }
+      friend inline bool operator==(uint128 a, uint128 b) { return a.value == b.value; }
 
-      friend inline bool operator!=(uint128 a, uint128 b) {
-        return a.value != b.value;
-      }
+      friend inline bool operator!=(uint128 a, uint128 b) { return a.value != b.value; }
 
-      friend inline bool operator<(uint128 a, uint128 b) {
-        return a.value < b.value;
-      }
+      friend inline bool operator<(uint128 a, uint128 b) { return a.value < b.value; }
 
-      friend inline bool operator<=(uint128 a, uint128 b) {
-        return a.value <= b.value;
-      }
+      friend inline bool operator<=(uint128 a, uint128 b) { return a.value <= b.value; }
 
-      friend inline bool operator>(uint128 a, uint128 b) {
-        return a.value > b.value;
-      }
+      friend inline bool operator>(uint128 a, uint128 b) { return a.value > b.value; }
 
-      friend inline bool operator>=(uint128 a, uint128 b) {
-        return a.value >= b.value;
-      }
+      friend inline bool operator>=(uint128 a, uint128 b) { return a.value >= b.value; }
 
       uint128 operator+() const { return *this; }
 
-      uint128 operator-() const {
-        return create(-value);
-      }
+      uint128 operator-() const { return create(-value); }
 
       uint128 &operator+=(uint128 other) {
         value += other.value;
@@ -438,9 +410,7 @@ namespace trng {
         return create(a.value ^ b.value);
       }
 
-      uint128 operator~() const {
-        return create(~value);
-      }
+      uint128 operator~() const { return create(~value); }
 
       uint128 &operator>>=(int s) {
         if (s < 0)
@@ -471,23 +441,20 @@ namespace trng {
 
 
     template<typename T, typename TRAIT>
-    std::basic_ostream<T,
-        TRAIT> &operator<<(std::basic_ostream<T,
-        TRAIT> &out, const uint128 &value) {
+    std::basic_ostream<T, TRAIT> &operator<<(std::basic_ostream<T, TRAIT> &out,
+                                             const uint128 &value) {
       return trng::impl::operator<<(out, value);
     }
 
 
     template<typename T, typename TRAIT>
-    std::basic_istream<T,
-        TRAIT> &operator>>(std::basic_istream<T,
-        TRAIT> &in, uint128 &value) {
+    std::basic_istream<T, TRAIT> &operator>>(std::basic_istream<T, TRAIT> &in, uint128 &value) {
       return trng::impl::operator>>(in, value);
     }
 
 #endif
 
-  }
+  }  // namespace optimized_impl
 
 
   namespace portable_impl {
@@ -501,35 +468,21 @@ namespace trng {
     public:
       uint128() = default;
 
-      explicit uint128(std::uint64_t lo) :
-          m_lo{lo} { }
+      explicit uint128(std::uint64_t lo) : m_lo{lo} {}
 
-      explicit uint128(std::uint64_t hi, std::uint64_t lo) :
-          m_lo{lo}, m_hi{hi} { }
+      explicit uint128(std::uint64_t hi, std::uint64_t lo) : m_lo{lo}, m_hi{hi} {}
 
-      std::uint64_t lo() const {
-        return m_lo;
-      }
+      std::uint64_t lo() const { return m_lo; }
 
-      std::uint64_t hi() const {
-        return m_lo;
-      }
+      std::uint64_t hi() const { return m_hi; }
 
-      explicit operator std::uint64_t() const {
-        return m_lo;
-      }
+      explicit operator std::uint64_t() const { return m_lo; }
 
-      explicit operator float() const {
-        return m_lo + 18446744073709551616.f * m_hi;
-      }
+      explicit operator float() const { return m_lo + 18446744073709551616.f * m_hi; }
 
-      explicit operator double() const {
-        return m_lo + 18446744073709551616. * m_hi;
-      }
+      explicit operator double() const { return m_lo + 18446744073709551616. * m_hi; }
 
-      explicit operator long double() const {
-        return m_lo + 18446744073709551616.l * m_hi;
-      }
+      explicit operator long double() const { return m_lo + 18446744073709551616.l * m_hi; }
 
       friend inline bool operator==(uint128 a, uint128 b) {
         return a.m_lo == b.m_lo and a.m_hi == b.m_hi;
@@ -557,9 +510,7 @@ namespace trng {
 
       uint128 operator+() const { return *this; }
 
-      uint128 operator-() const {
-        return ++create(~m_hi, ~m_lo);
-      }
+      uint128 operator-() const { return ++create(~m_hi, ~m_lo); }
 
       uint128 &operator+=(uint128 other) {
         m_lo += other.m_lo;
@@ -594,19 +545,19 @@ namespace trng {
         const uint128 m2{(lo0 * other_lo1) >> 32, (lo0 * other_lo1) << 32};
         *this += m2;
         const std::uint64_t m3{hi0 * other_lo0};
-        this->m_hi += m3;
+        m_hi += m3;
         const std::uint64_t m4{lo0 * other_hi0};
-        this->m_hi += m4;
+        m_hi += m4;
         const std::uint64_t m5{lo1 * other_lo1};
-        this->m_hi += m5;
+        m_hi += m5;
         const std::uint64_t m6{(hi1 * other_lo0) << 32};
-        this->m_hi += m6;
+        m_hi += m6;
         const std::uint64_t m7{(lo0 * other_hi1) << 32};
-        this->m_hi += m7;
+        m_hi += m7;
         const std::uint64_t m8{(hi0 * other_lo1) << 32};
-        this->m_hi += m8;
+        m_hi += m8;
         const std::uint64_t m9{(lo1 * other_hi0) << 32};
-        this->m_hi += m9;
+        m_hi += m9;
         return *this;
       }
 
@@ -615,7 +566,7 @@ namespace trng {
         uint128 r;
         for (int i{127}; i >= 64; --i) {
           r <<= 1;
-          r.m_lo |= (this->m_hi & (1ull << (i - 64))) > 0 ? 1 : 0;
+          r.m_lo |= (m_hi & (1ull << (i - 64))) > 0 ? 1 : 0;
           if (r >= other) {
             r -= other;
             q.m_hi |= 1ull << (i - 64);
@@ -623,14 +574,14 @@ namespace trng {
         }
         for (int i{63}; i >= 0; --i) {
           r <<= 1;
-          r.m_lo |= (this->m_lo & (1ull << i)) > 0 ? 1 : 0;
+          r.m_lo |= (m_lo & (1ull << i)) > 0 ? 1 : 0;
           if (r >= other) {
             r -= other;
             q.m_lo |= 1ull << i;
           }
         }
-        this->m_lo = q.m_lo;
-        this->m_hi = q.m_hi;
+        m_lo = q.m_lo;
+        m_hi = q.m_hi;
         return *this;
       }
 
@@ -639,7 +590,7 @@ namespace trng {
         uint128 r;
         for (int i{127}; i >= 64; --i) {
           r <<= 1;
-          r.m_lo |= (this->m_hi & (1ull << (i - 64))) > 0 ? 1 : 0;
+          r.m_lo |= (m_hi & (1ull << (i - 64))) > 0 ? 1 : 0;
           if (r >= other) {
             r -= other;
             q.m_hi |= 1ull << (i - 64);
@@ -647,36 +598,26 @@ namespace trng {
         }
         for (int i{63}; i >= 0; --i) {
           r <<= 1;
-          r.m_lo |= (this->m_lo & (1ull << i)) > 0 ? 1 : 0;
+          r.m_lo |= (m_lo & (1ull << i)) > 0 ? 1 : 0;
           if (r >= other) {
             r -= other;
             q.m_lo |= 1ull << i;
           }
         }
-        this->m_lo = r.m_lo;
-        this->m_hi = r.m_hi;
+        m_lo = r.m_lo;
+        m_hi = r.m_hi;
         return *this;
       }
 
-      friend inline uint128 operator+(uint128 a, uint128 b) {
-        return a += b;
-      }
+      friend inline uint128 operator+(uint128 a, uint128 b) { return a += b; }
 
-      friend inline uint128 operator-(uint128 a, uint128 b) {
-        return a -= b;
-      }
+      friend inline uint128 operator-(uint128 a, uint128 b) { return a -= b; }
 
-      friend inline uint128 operator*(uint128 a, uint128 b) {
-        return a *= b;
-      }
+      friend inline uint128 operator*(uint128 a, uint128 b) { return a *= b; }
 
-      friend inline uint128 operator/(uint128 a, uint128 b) {
-        return a /= b;
-      }
+      friend inline uint128 operator/(uint128 a, uint128 b) { return a /= b; }
 
-      friend inline uint128 operator%(uint128 a, uint128 b) {
-        return a %= b;
-      }
+      friend inline uint128 operator%(uint128 a, uint128 b) { return a %= b; }
 
       uint128 &operator++() {
         ++m_lo;
@@ -734,9 +675,7 @@ namespace trng {
         return create(a.m_hi ^ b.m_hi, a.m_lo ^ b.m_lo);
       }
 
-      uint128 operator~() const {
-        return create(~m_hi, ~m_lo);
-      }
+      uint128 operator~() const { return create(~m_hi, ~m_lo); }
 
       uint128 &operator>>=(int s) {
         const uint128 result(*this >> s);
@@ -773,24 +712,238 @@ namespace trng {
 
 
     template<typename T, typename TRAIT>
-    std::basic_ostream<T,
-        TRAIT> &operator<<(std::basic_ostream<T,
-        TRAIT> &out, const uint128 &value) {
+    std::basic_ostream<T, TRAIT> &operator<<(std::basic_ostream<T, TRAIT> &out,
+                                             const uint128 &value) {
       return trng::impl::operator<<(out, value);
     }
 
 
     template<typename T, typename TRAIT>
-    std::basic_istream<T,
-        TRAIT> &operator>>(std::basic_istream<T,
-        TRAIT> &in, uint128 &value) {
+    std::basic_istream<T, TRAIT> &operator>>(std::basic_istream<T, TRAIT> &in, uint128 &value) {
       return trng::impl::operator>>(in, value);
     }
 
-  }
+  }  // namespace portable_impl
 
 
-#if defined __SIZEOF_INT128__
+#if defined _MSC_VER && (defined _M_X64 || defined _M_AMD64) && !defined _M_ARM64EC
+  namespace optimized_msvc_impl {
+
+    class uint128 : public portable_impl::uint128 {
+      using base_type = portable_impl::uint128;
+
+      static uint128 create(std::uint64_t hi, std::uint64_t lo) { return uint128{hi, lo}; }
+
+      static void divmod(uint128 dividend, uint128 divisor, uint128 &quotient,
+                         uint128 &remainder) {
+        if (divisor.hi() == 0) {
+          const auto quotient_hi{dividend.hi() / divisor.lo()};
+          const auto remainder_hi{dividend.hi() % divisor.lo()};
+          std::uint64_t remainder_lo{0};
+          const auto quotient_lo{
+              _udiv128(remainder_hi, dividend.lo(), divisor.lo(), &remainder_lo)};
+          quotient = create(quotient_hi, quotient_lo);
+          remainder = create(0, remainder_lo);
+          return;
+        }
+
+        for (int bit{127}; bit >= 0; --bit) {
+          const bool carry{(remainder.hi() >> 63) != 0};
+          remainder <<= 1;
+          const auto input_bit{bit >= 64 ? ((dividend.hi() >> (bit - 64)) & 1)
+                                         : ((dividend.lo() >> bit) & 1)};
+          remainder.mutate_low_bit(input_bit);
+          if (carry or remainder >= divisor) {
+            remainder -= divisor;
+            quotient.set_bit(bit);
+          }
+        }
+      }
+
+      void mutate_low_bit(std::uint64_t bit) { *this = create(hi(), lo() | bit); }
+
+      void set_bit(int bit) {
+        if (bit < 64)
+          *this = create(hi(), lo() | (std::uint64_t{1} << bit));
+        else
+          *this = create(hi() | (std::uint64_t{1} << (bit - 64)), lo());
+      }
+
+    public:
+      uint128() = default;
+
+      explicit uint128(std::uint64_t lo) : base_type{lo} {}
+
+      explicit uint128(std::uint64_t hi, std::uint64_t lo) : base_type{hi, lo} {}
+
+      friend inline bool operator==(uint128 a, uint128 b) {
+        return a.hi() == b.hi() and a.lo() == b.lo();
+      }
+
+      friend inline bool operator!=(uint128 a, uint128 b) { return !(a == b); }
+
+      friend inline bool operator<(uint128 a, uint128 b) {
+        return a.hi() < b.hi() or (a.hi() == b.hi() and a.lo() < b.lo());
+      }
+
+      friend inline bool operator<=(uint128 a, uint128 b) { return !(b < a); }
+
+      friend inline bool operator>(uint128 a, uint128 b) { return b < a; }
+
+      friend inline bool operator>=(uint128 a, uint128 b) { return !(a < b); }
+
+      uint128 operator+() const { return *this; }
+
+      uint128 operator-() const {
+        uint128 result{~hi(), ~lo()};
+        ++result;
+        return result;
+      }
+
+      uint128 &operator+=(uint128 other) {
+        std::uint64_t result_lo{0};
+        std::uint64_t result_hi{0};
+        const auto carry{_addcarry_u64(0, lo(), other.lo(), &result_lo)};
+        _addcarry_u64(carry, hi(), other.hi(), &result_hi);
+        *this = create(result_hi, result_lo);
+        return *this;
+      }
+
+      uint128 &operator-=(uint128 other) {
+        std::uint64_t result_lo{0};
+        std::uint64_t result_hi{0};
+        const auto borrow{_subborrow_u64(0, lo(), other.lo(), &result_lo)};
+        _subborrow_u64(borrow, hi(), other.hi(), &result_hi);
+        *this = create(result_hi, result_lo);
+        return *this;
+      }
+
+      uint128 &operator*=(uint128 other) {
+        std::uint64_t result_hi{0};
+        const auto result_lo{_umul128(lo(), other.lo(), &result_hi)};
+        result_hi += lo() * other.hi();
+        result_hi += hi() * other.lo();
+        *this = create(result_hi, result_lo);
+        return *this;
+      }
+
+      uint128 &operator/=(uint128 other) {
+        uint128 quotient;
+        uint128 remainder;
+        divmod(*this, other, quotient, remainder);
+        *this = quotient;
+        return *this;
+      }
+
+      uint128 &operator%=(uint128 other) {
+        uint128 quotient;
+        uint128 remainder;
+        divmod(*this, other, quotient, remainder);
+        *this = remainder;
+        return *this;
+      }
+
+      friend inline uint128 operator+(uint128 a, uint128 b) { return a += b; }
+
+      friend inline uint128 operator-(uint128 a, uint128 b) { return a -= b; }
+
+      friend inline uint128 operator*(uint128 a, uint128 b) { return a *= b; }
+
+      friend inline uint128 operator/(uint128 a, uint128 b) { return a /= b; }
+
+      friend inline uint128 operator%(uint128 a, uint128 b) { return a %= b; }
+
+      uint128 &operator++() { return *this += uint128{1}; }
+
+      uint128 operator++(int) {
+        auto copy{*this};
+        ++(*this);
+        return copy;
+      }
+
+      uint128 &operator--() { return *this -= uint128{1}; }
+
+      uint128 operator--(int) {
+        auto copy{*this};
+        --(*this);
+        return copy;
+      }
+
+      uint128 &operator|=(uint128 other) {
+        *this = create(hi() | other.hi(), lo() | other.lo());
+        return *this;
+      }
+
+      uint128 &operator&=(uint128 other) {
+        *this = create(hi() & other.hi(), lo() & other.lo());
+        return *this;
+      }
+
+      uint128 &operator^=(uint128 other) {
+        *this = create(hi() ^ other.hi(), lo() ^ other.lo());
+        return *this;
+      }
+
+      friend inline uint128 operator|(uint128 a, uint128 b) { return a |= b; }
+
+      friend inline uint128 operator&(uint128 a, uint128 b) { return a &= b; }
+
+      friend inline uint128 operator^(uint128 a, uint128 b) { return a ^= b; }
+
+      uint128 operator~() const { return create(~hi(), ~lo()); }
+
+      uint128 &operator>>=(int s) {
+        *this = *this >> s;
+        return *this;
+      }
+
+      uint128 &operator<<=(int s) {
+        *this = *this << s;
+        return *this;
+      }
+
+      friend inline uint128 operator>>(uint128 a, int s) {
+        if (s < 0)
+          return s <= -128 ? uint128{} : a << -s;
+        if (s >= 128)
+          return uint128{};
+        if (s == 0)
+          return a;
+        if (s < 64)
+          return create(a.hi() >> s, (a.lo() >> s) | (a.hi() << (64 - s)));
+        return create(0, a.hi() >> (s - 64));
+      }
+
+      friend inline uint128 operator<<(uint128 a, int s) {
+        if (s < 0)
+          return s <= -128 ? uint128{} : a >> -s;
+        if (s >= 128)
+          return uint128{};
+        if (s == 0)
+          return a;
+        if (s < 64)
+          return create((a.hi() << s) | (a.lo() >> (64 - s)), a.lo() << s);
+        return create(a.lo() << (s - 64), 0);
+      }
+    };
+
+    template<typename T, typename TRAIT>
+    std::basic_ostream<T, TRAIT> &operator<<(std::basic_ostream<T, TRAIT> &out,
+                                             const uint128 &value) {
+      return trng::impl::operator<<(out, value);
+    }
+
+    template<typename T, typename TRAIT>
+    std::basic_istream<T, TRAIT> &operator>>(std::basic_istream<T, TRAIT> &in, uint128 &value) {
+      return trng::impl::operator>>(in, value);
+    }
+
+  }  // namespace optimized_msvc_impl
+#endif
+
+#if defined _MSC_VER && (defined _M_X64 || defined _M_AMD64) && !defined _M_ARM64EC
+  using namespace optimized_msvc_impl;
+#elif defined __SIZEOF_INT128__
   using namespace optimized_impl;
 #else
   using namespace portable_impl;

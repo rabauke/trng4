@@ -62,6 +62,8 @@ struct pair {
 
 #if defined __SIZEOF_INT128__
 TEMPLATE_TEST_CASE("uint128 cast", "", trng::portable_impl::uint128, trng::optimized_impl::uint128) {
+#elif defined _MSC_VER && (defined _M_X64 || defined _M_AMD64) && !defined _M_ARM64EC
+TEMPLATE_TEST_CASE("uint128 cast", "", trng::portable_impl::uint128, trng::optimized_msvc_impl::uint128) {
 #else
 TEMPLATE_TEST_CASE("uint128 cast", "", trng::portable_impl::uint128) {
 #endif
@@ -78,6 +80,11 @@ TEMPLATE_TEST_CASE("uint128 cast", "", trng::portable_impl::uint128) {
     TestType a{a_y.a};
     std::uint64_t y{a_y.y};
     REQUIRE(static_cast<std::uint64_t>(a) == y);
+  }
+  SECTION("limb accessors") {
+    const TestType value{0x2, 0x1};
+    REQUIRE(value.hi() == 0x2);
+    REQUIRE(value.lo() == 0x1);
   }
   SECTION("to float") {
     using data_type = unary_op_tuple<TestType, float>;
@@ -127,6 +134,8 @@ TEMPLATE_TEST_CASE("uint128 cast", "", trng::portable_impl::uint128) {
 
 #if defined __SIZEOF_INT128__
 TEMPLATE_TEST_CASE("uint128 math", "", trng::portable_impl::uint128, trng::optimized_impl::uint128) {
+#elif defined _MSC_VER && (defined _M_X64 || defined _M_AMD64) && !defined _M_ARM64EC
+TEMPLATE_TEST_CASE("uint128 math", "", trng::portable_impl::uint128, trng::optimized_msvc_impl::uint128) {
 #else
 TEMPLATE_TEST_CASE("uint128 math", "", trng::portable_impl::uint128) {
 #endif
@@ -308,8 +317,37 @@ TEMPLATE_TEST_CASE("uint128 math", "", trng::portable_impl::uint128) {
 }
 
 
+#if defined _MSC_VER && (defined _M_X64 || defined _M_AMD64) && !defined _M_ARM64EC
+TEST_CASE("MSVC uint128 intrinsic arithmetic") {
+  using trng::optimized_msvc_impl::uint128;
+
+  const uint128 maximum{0xffffffffffffffff, 0xffffffffffffffff};
+  REQUIRE(maximum.hi() == 0xffffffffffffffff);
+  REQUIRE(maximum.lo() == 0xffffffffffffffff);
+  REQUIRE((maximum + uint128{1} == uint128{0, 0}));
+  REQUIRE((uint128{0} - uint128{1} == maximum));
+  REQUIRE((uint128{0, 0xffffffffffffffff} * uint128{0, 0xffffffffffffffff} ==
+           uint128{0xfffffffffffffffe, 1}));
+  REQUIRE((maximum / uint128{10} == uint128{0x1999999999999999, 0x9999999999999999}));
+  REQUIRE(maximum % uint128{10} == uint128{5});
+
+  const uint128 divisor{0x8000000000000000, 1};
+  REQUIRE(maximum / divisor == uint128{1});
+  REQUIRE((maximum % divisor == uint128{0x7fffffffffffffff, 0xfffffffffffffffe}));
+
+  const uint128 value{0x123456789abcdef0, 0xfedcba9876543210};
+  REQUIRE((value << 128) == uint128{0});
+  REQUIRE((value >> 128) == uint128{0});
+  REQUIRE((value << -128) == uint128{0});
+  REQUIRE((value >> -128) == uint128{0});
+}
+#endif
+
+
 #if defined __SIZEOF_INT128__
 TEMPLATE_TEST_CASE("uint128 comparison operators", "", trng::portable_impl::uint128, trng::optimized_impl::uint128) {
+#elif defined _MSC_VER && (defined _M_X64 || defined _M_AMD64) && !defined _M_ARM64EC
+TEMPLATE_TEST_CASE("uint128 comparison operators", "", trng::portable_impl::uint128, trng::optimized_msvc_impl::uint128) {
 #else
 TEMPLATE_TEST_CASE("uint128 comparison operators", "", trng::portable_impl::uint128) {
 #endif
@@ -382,6 +420,8 @@ TEMPLATE_TEST_CASE("uint128 comparison operators", "", trng::portable_impl::uint
 
 #if defined __SIZEOF_INT128__
 TEMPLATE_TEST_CASE("uint128 bitwise shift operators", "", trng::portable_impl::uint128, trng::optimized_impl::uint128) {
+#elif defined _MSC_VER && (defined _M_X64 || defined _M_AMD64) && !defined _M_ARM64EC
+TEMPLATE_TEST_CASE("uint128 bitwise shift operators", "", trng::portable_impl::uint128, trng::optimized_msvc_impl::uint128) {
 #else
 TEMPLATE_TEST_CASE("uint128 bitwise shift operators", "", trng::portable_impl::uint128) {
 #endif
@@ -442,6 +482,8 @@ TEMPLATE_TEST_CASE("uint128 bitwise shift operators", "", trng::portable_impl::u
 
 #if defined __SIZEOF_INT128__
 TEMPLATE_TEST_CASE("uint128 i/o operations", "", trng::portable_impl::uint128, trng::optimized_impl::uint128) {
+#elif defined _MSC_VER && (defined _M_X64 || defined _M_AMD64) && !defined _M_ARM64EC
+TEMPLATE_TEST_CASE("uint128 i/o operations", "", trng::portable_impl::uint128, trng::optimized_msvc_impl::uint128) {
 #else
 TEMPLATE_TEST_CASE("uint128 i/o operations", "", trng::portable_impl::uint128) {
 #endif
