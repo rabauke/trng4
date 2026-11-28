@@ -1,4 +1,5 @@
-name: CUDA tests (simulated H100)
+name: run-CUDA-tests
+run-name: Run CUDA tests (simulated H100)
 
 # The hosted runners have no GPU and the other workflows install no CUDA
 # toolkit, so test_cuda_engines is never built there. This job builds TRNG
