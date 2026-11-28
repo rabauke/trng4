@@ -36,6 +36,12 @@
 
 #include <trng/cuda.hpp>
 #include <trng/int_types.hpp>
+#if defined _MSC_VER && (defined _M_X64 || defined _M_AMD64)
+#include <intrin.h>
+#pragma intrinsic(_umul128)
+#elif defined _MSC_VER && (defined _M_ARM64 || defined _M_ARM64EC)
+#include <intrin.h>
+#endif
 
 namespace trng {
 
@@ -58,7 +64,30 @@ namespace trng {
     TRNG_CUDA_ENABLE
     inline void mul_add(const uint64_t a, const uint64_t b, const uint64_t c, uint64_t &hi,
                         uint64_t &lo) {
-#if defined __SIZEOF_INT128__ && !(defined __CUDACC__) && !(defined __HIPCC__)
+#if !defined TRNG_MWC_DETAIL_PORTABLE &&                                                   \
+    defined __CUDA_ARCH__ && defined __CUDACC_VER_MAJOR__ &&                                 \
+    (__CUDACC_VER_MAJOR__ > 11 ||                                                            \
+     (__CUDACC_VER_MAJOR__ == 11 && __CUDACC_VER_MINOR__ >= 5))
+      __extension__ typedef unsigned __int128 uint128_native;
+      const uint128_native t{static_cast<uint128_native>(a) * b + c};
+      lo = static_cast<uint64_t>(t);
+      hi = static_cast<uint64_t>(t >> 64u);
+#elif !defined TRNG_MWC_DETAIL_PORTABLE &&                                                   \
+    (defined __CUDA_ARCH__ || defined __HIP_DEVICE_COMPILE__)
+      lo = a * b + c;
+      hi = __umul64hi(a, b) + (lo < c);
+#elif !defined TRNG_MWC_DETAIL_PORTABLE &&                                                  \
+    defined _MSC_VER && (defined _M_X64 || defined _M_AMD64) && !defined _M_ARM64EC
+      uint64_t lo_with_c;
+      lo = _umul128(a, b, &hi);
+      lo_with_c = lo + c;
+      hi += (lo_with_c < lo);
+      lo = lo_with_c;
+#elif !defined TRNG_MWC_DETAIL_PORTABLE &&                                                  \
+    defined _MSC_VER && (defined _M_ARM64 || defined _M_ARM64EC)
+      lo = a * b + c;
+      hi = __umulh(a, b) + (lo < c);
+#elif !defined TRNG_MWC_DETAIL_PORTABLE && defined __SIZEOF_INT128__
       __extension__ typedef unsigned __int128 uint128_native;
       const uint128_native t{static_cast<uint128_native>(a) * b + c};
       lo = static_cast<uint64_t>(t);
@@ -66,13 +95,11 @@ namespace trng {
 #else
       const uint64_t mask{0xffffffffu};
       const uint64_t a0{a & mask}, a1{a >> 32u}, b0{b & mask}, b1{b >> 32u};
-      const uint64_t p00{a0 * b0}, p01{a0 * b1}, p10{a1 * b0}, p11{a1 * b1};
-      const uint64_t mid{(p00 >> 32u) + (p01 & mask) + (p10 & mask)};
-      lo = (p00 & mask) | (mid << 32u);
-      hi = p11 + (p01 >> 32u) + (p10 >> 32u) + (mid >> 32u);
-      lo += c;
-      if (lo < c)
-        ++hi;
+      const uint64_t t0{a0 * b0 + (c & mask)};
+      const uint64_t t1{a0 * b1 + (t0 >> 32u) + (c >> 32u)};
+      const uint64_t t2{a1 * b0 + (t1 & mask)};
+      hi = a1 * b1 + (t1 >> 32u) + (t2 >> 32u);
+      lo = (t2 << 32u) | (t0 & mask);
 #endif
     }
 

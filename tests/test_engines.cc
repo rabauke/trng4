@@ -729,6 +729,9 @@ TEMPLATE_TEST_CASE("mwc engines carry and seeding", "", trng::mwc64x32, trng::mw
       R r(s);
       REQUIRE(carry_valid(r));
     }
+    R max_seed{~0ul};
+    REQUIRE(max_seed == R{~0ul});
+    REQUIRE(carry_valid(max_seed));
     trng::minstd g(12345);
     for (int i{0}; i < 500; ++i) {
       R r(g);
@@ -758,6 +761,21 @@ TEMPLATE_TEST_CASE("mwc scalar seeds avoid doubled-seed correlations", "", trng:
     correlated_pairs += shifted > 250;
   }
   REQUIRE(correlated_pairs == 0);
+}
+
+TEST_CASE("mwc multiply-add handles high-half and carry overflow") {
+  uint64_t hi, lo;
+  trng::mwc_detail::mul_add(~uint64_t{0}, ~uint64_t{0}, ~uint64_t{0}, hi, lo);
+  REQUIRE(hi == ~uint64_t{0});
+  REQUIRE(lo == 0);
+
+  trng::mwc_detail::mul_add(1, 1, ~uint64_t{0}, hi, lo);
+  REQUIRE(hi == 1);
+  REQUIRE(lo == 0);
+
+  trng::mwc_detail::mul_add(uint64_t{1} << 63u, 2, 0, hi, lo);
+  REQUIRE(hi == 1);
+  REQUIRE(lo == 0);
 }
 
 
