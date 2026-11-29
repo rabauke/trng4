@@ -76,13 +76,11 @@ namespace trng {
       friend class cauchy_dist;
 
       // EqualityComparable concept
-      friend TRNG_CUDA_ENABLE bool operator==(const param_type &P1,
-                                                     const param_type &P2) {
+      friend TRNG_CUDA_ENABLE bool operator==(const param_type &P1, const param_type &P2) {
         return P1.theta_ == P2.theta_ and P1.eta_ == P2.eta_;
       }
 
-      friend TRNG_CUDA_ENABLE bool operator!=(const param_type &P1,
-                                                     const param_type &P2) {
+      friend TRNG_CUDA_ENABLE bool operator!=(const param_type &P1, const param_type &P2) {
         return not(P1 == P2);
       }
 
@@ -194,14 +192,14 @@ namespace trng {
 
   // EqualityComparable concept
   template<typename float_t>
-  TRNG_CUDA_ENABLE inline bool operator==(const cauchy_dist<float_t> &g1,
-                                          const cauchy_dist<float_t> &g2) {
+  TRNG_CUDA_ENABLE bool operator==(const cauchy_dist<float_t> &g1,
+                                   const cauchy_dist<float_t> &g2) {
     return g1.param() == g2.param();
   }
 
   template<typename float_t>
-  TRNG_CUDA_ENABLE inline bool operator!=(const cauchy_dist<float_t> &g1,
-                                          const cauchy_dist<float_t> &g2) {
+  TRNG_CUDA_ENABLE bool operator!=(const cauchy_dist<float_t> &g1,
+                                   const cauchy_dist<float_t> &g2) {
     return g1.param() != g2.param();
   }
 

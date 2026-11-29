@@ -104,12 +104,10 @@ namespace trng {
       friend class correlated_normal_dist;
 
       // EqualityComparable concept
-      friend bool operator==(const param_type &P1,
-                                    const param_type &P2) {
+      friend bool operator==(const param_type &P1, const param_type &P2) {
         return P1.H_ == P2.H_;
       }
-      friend bool operator!=(const param_type &P1,
-                                    const param_type &P2) {
+      friend bool operator!=(const param_type &P1, const param_type &P2) {
         return not(P1 == P2);
       }
 
@@ -187,13 +185,14 @@ namespace trng {
 
   // EqualityComparable concept
   template<typename float_t>
-  inline bool operator==(const correlated_normal_dist<float_t> &g1,
-                         const correlated_normal_dist<float_t> &g2) {
+  bool operator==(const correlated_normal_dist<float_t> &g1,
+                  const correlated_normal_dist<float_t> &g2) {
     return g1.param() == g2.param();
   }
+
   template<typename float_t>
-  inline bool operator!=(const correlated_normal_dist<float_t> &g1,
-                         const correlated_normal_dist<float_t> &g2) {
+  bool operator!=(const correlated_normal_dist<float_t> &g1,
+                  const correlated_normal_dist<float_t> &g2) {
     return g1.param() != g2.param();
   }
 

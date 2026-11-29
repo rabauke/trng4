@@ -104,14 +104,12 @@ namespace trng {
       friend class bernoulli_dist;
 
       // EqualityComparable concept
-      friend TRNG_CUDA_ENABLE bool operator==(const param_type &P1,
-                                                     const param_type &P2) {
+      friend TRNG_CUDA_ENABLE bool operator==(const param_type &P1, const param_type &P2) {
         return P1.p_ == P2.p_ and P1.head_ == P2.head_ and P1.tail_ == P2.tail_;
       }
 
 
-      friend TRNG_CUDA_ENABLE bool operator!=(const param_type &P1,
-                                                     const param_type &P2) {
+      friend TRNG_CUDA_ENABLE bool operator!=(const param_type &P1, const param_type &P2) {
         return not(P1 == P2);
       }
 
@@ -226,13 +224,11 @@ namespace trng {
 
   // EqualityComparable concept
   template<typename T>
-  TRNG_CUDA_ENABLE inline bool operator==(const bernoulli_dist<T> &g1,
-                                          const bernoulli_dist<T> &g2) {
+  TRNG_CUDA_ENABLE bool operator==(const bernoulli_dist<T> &g1, const bernoulli_dist<T> &g2) {
     return g1.param() == g2.param();
   }
   template<typename T>
-  TRNG_CUDA_ENABLE inline bool operator!=(const bernoulli_dist<T> &g1,
-                                          const bernoulli_dist<T> &g2) {
+  TRNG_CUDA_ENABLE bool operator!=(const bernoulli_dist<T> &g1, const bernoulli_dist<T> &g2) {
     return g1.param() != g2.param();
   }
 

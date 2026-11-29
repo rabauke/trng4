@@ -183,22 +183,22 @@ namespace trng {
     }
 
     template<typename ReturnType, typename PrngType>
-    TRNG_CUDA_ENABLE inline ReturnType uniformcc(PrngType &r) {
+    TRNG_CUDA_ENABLE ReturnType uniformcc(PrngType &r) {
       return u01xx_traits<ReturnType, 1, PrngType>::cc(r);
     }
 
     template<typename ReturnType, typename PrngType>
-    TRNG_CUDA_ENABLE inline ReturnType uniformco(PrngType &r) {
+    TRNG_CUDA_ENABLE ReturnType uniformco(PrngType &r) {
       return u01xx_traits<ReturnType, 1, PrngType>::co(r);
     }
 
     template<typename ReturnType, typename PrngType>
-    TRNG_CUDA_ENABLE inline ReturnType uniformoc(PrngType &r) {
+    TRNG_CUDA_ENABLE ReturnType uniformoc(PrngType &r) {
       return u01xx_traits<ReturnType, 1, PrngType>::oc(r);
     }
 
     template<typename ReturnType, typename PrngType>
-    TRNG_CUDA_ENABLE inline ReturnType uniformoo(PrngType &r) {
+    TRNG_CUDA_ENABLE ReturnType uniformoo(PrngType &r) {
       return u01xx_traits<ReturnType, 1, PrngType>::oo(r);
     }
 

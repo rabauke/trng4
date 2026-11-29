@@ -152,14 +152,14 @@ namespace trng {
 
   // Equality comparable concept
   template<typename float_t>
-  TRNG_CUDA_ENABLE inline bool operator==(const uniform01_dist<float_t> &g1,
-                                          const uniform01_dist<float_t> &g2) {
+  TRNG_CUDA_ENABLE bool operator==(const uniform01_dist<float_t> &g1,
+                                   const uniform01_dist<float_t> &g2) {
     return g1.param() == g2.param();
   }
 
   template<typename float_t>
-  TRNG_CUDA_ENABLE inline bool operator!=(const uniform01_dist<float_t> &g1,
-                                          const uniform01_dist<float_t> &g2) {
+  TRNG_CUDA_ENABLE bool operator!=(const uniform01_dist<float_t> &g1,
+                                   const uniform01_dist<float_t> &g2) {
     return g1.param() != g2.param();
   }
 

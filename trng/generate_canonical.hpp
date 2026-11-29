@@ -48,17 +48,16 @@ namespace trng {
   namespace detail {
 
     template<typename result_type, typename R>
-    TRNG_CUDA_ENABLE inline
+    TRNG_CUDA_ENABLE
         typename std::enable_if<std::is_floating_point<result_type>::value, result_type>::type
         generate_canonical_impl(R &r, result_type) {
       return utility::uniformoo<result_type>(r);
     }
 
     template<typename result_type, typename R>
-    TRNG_CUDA_ENABLE inline
-        typename std::enable_if<math::numeric_limits<result_type>::is_integer,
-                                result_type>::type
-        generate_canonical_impl(R &r, result_type) {
+    TRNG_CUDA_ENABLE typename std::enable_if<math::numeric_limits<result_type>::is_integer,
+                                             result_type>::type
+    generate_canonical_impl(R &r, result_type) {
       return static_cast<result_type>(
           math::floor(utility::uniformco<double>(r) *
                       (static_cast<double>(R::max) - static_cast<double>(R::min) + 1.0)));

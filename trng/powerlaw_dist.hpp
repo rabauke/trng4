@@ -76,13 +76,11 @@ namespace trng {
       friend class powerlaw_dist;
 
       // EqualityComparable concept
-      friend TRNG_CUDA_ENABLE bool operator==(const param_type &p1,
-                                                     const param_type &p2) {
+      friend TRNG_CUDA_ENABLE bool operator==(const param_type &p1, const param_type &p2) {
         return p1.gamma_ == p2.gamma_ and p1.theta_ == p2.theta_;
       }
 
-      friend TRNG_CUDA_ENABLE bool operator!=(const param_type &p1,
-                                                     const param_type &p2) {
+      friend TRNG_CUDA_ENABLE bool operator!=(const param_type &p1, const param_type &p2) {
         return not(p1 == p2);
       }
 
@@ -187,14 +185,14 @@ namespace trng {
 
   // EqualityComparable concept
   template<typename float_t>
-  TRNG_CUDA_ENABLE inline bool operator==(const powerlaw_dist<float_t> &g1,
-                                          const powerlaw_dist<float_t> &g2) {
+  TRNG_CUDA_ENABLE bool operator==(const powerlaw_dist<float_t> &g1,
+                                   const powerlaw_dist<float_t> &g2) {
     return g1.param() == g2.param();
   }
 
   template<typename float_t>
-  TRNG_CUDA_ENABLE inline bool operator!=(const powerlaw_dist<float_t> &g1,
-                                          const powerlaw_dist<float_t> &g2) {
+  TRNG_CUDA_ENABLE bool operator!=(const powerlaw_dist<float_t> &g1,
+                                   const powerlaw_dist<float_t> &g2) {
     return g1.param() != g2.param();
   }
 
