@@ -130,7 +130,7 @@ namespace trng {
         std::basic_ostream<char_t, traits_t> &out, const minstd &R) {
       std::ios_base::fmtflags flags(out.flags());
       out.flags(std::ios_base::dec | std::ios_base::fixed | std::ios_base::left);
-      out << '[' << minstd::name() << ' ' << R.S << ']';
+      out << '[' << name() << ' ' << R.S << ']';
       out.flags(flags);
       return out;
     }
@@ -138,11 +138,11 @@ namespace trng {
     template<typename char_t, typename traits_t>
     friend std::basic_istream<char_t, traits_t> &operator>>(
         std::basic_istream<char_t, traits_t> &in, minstd &R) {
-      minstd::status_type S_new;
+      status_type S_new;
       std::ios_base::fmtflags flags(in.flags());
       in.flags(std::ios_base::dec | std::ios_base::fixed | std::ios_base::left);
       in >> utility::ignore_spaces();
-      in >> utility::delim('[') >> utility::delim(minstd::name()) >> utility::delim(' ') >>
+      in >> utility::delim('[') >> utility::delim(name()) >> utility::delim(' ') >>
           S_new >> utility::delim(']');
       if (in)
         R.S = S_new;
@@ -177,7 +177,7 @@ namespace trng {
   }
 
   inline void minstd::discard(unsigned long long n) {
-    n %= minstd::max_ - minstd::min_;
+    n %= max_ - min_;
     for (unsigned long long i{0}; i < n; ++i)
       step();
   }

@@ -41,9 +41,9 @@ namespace trng {
   const mrg3s::parameter_type mrg3s::trng1 = parameter_type(1287767370, 1045931779, 58150106);
 
   // Random number engine concept
-  mrg3s::mrg3s(mrg3s::parameter_type P) : P{P} {}
+  mrg3s::mrg3s(parameter_type P) : P{P} {}
 
-  mrg3s::mrg3s(unsigned long s, mrg3s::parameter_type P) : P{P} { seed(s); }
+  mrg3s::mrg3s(unsigned long s, parameter_type P) : P{P} { seed(s); }
 
   void mrg3s::seed() { (*this) = mrg3s(); }
 
@@ -57,7 +57,7 @@ namespace trng {
     S.r[2] = 1;
   }
 
-  void mrg3s::seed(mrg3s::result_type s1, mrg3s::result_type s2, mrg3s::result_type s3) {
+  void mrg3s::seed(result_type s1, result_type s2, result_type s3) {
     S.r[0] = s1 % modulus;
     if (S.r[0] < 0)
       S.r[0] += modulus;

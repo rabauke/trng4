@@ -112,7 +112,7 @@ namespace trng {
         std::basic_ostream<char_t, traits_t> &out, const mrg5s &R) {
       std::ios_base::fmtflags flags(out.flags());
       out.flags(std::ios_base::dec | std::ios_base::fixed | std::ios_base::left);
-      out << '[' << mrg5s::name() << ' ' << R.P << ' ' << R.S << ']';
+      out << '[' << name() << ' ' << R.P << ' ' << R.S << ']';
       out.flags(flags);
       return out;
     }
@@ -120,12 +120,12 @@ namespace trng {
     template<typename char_t, typename traits_t>
     friend std::basic_istream<char_t, traits_t> &operator>>(
         std::basic_istream<char_t, traits_t> &in, mrg5s &R) {
-      mrg5s::parameter_type P_new;
-      mrg5s::status_type S_new;
+      parameter_type P_new;
+      status_type S_new;
       std::ios_base::fmtflags flags(in.flags());
       in.flags(std::ios_base::dec | std::ios_base::fixed | std::ios_base::left);
       in >> utility::ignore_spaces();
-      in >> utility::delim('[') >> utility::delim(mrg5s::name()) >> utility::delim(' ') >>
+      in >> utility::delim('[') >> utility::delim(name()) >> utility::delim(' ') >>
           P_new >> utility::delim(' ') >> S_new >> utility::delim(']');
       if (in) {
         R.P = P_new;

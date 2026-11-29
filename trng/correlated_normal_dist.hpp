@@ -73,7 +73,7 @@ namespace trng {
           result_type t{0};
           for (size_type j{0}; j < i; ++j)
             t += H_[i * d_ + j] * H_[i * d_ + j];
-          H_[i * d_ + i] = trng::math::sqrt(H_[i * d_ + i] - t);
+          H_[i * d_ + i] = math::sqrt(H_[i * d_ + i] - t);
           for (size_type k{i + 1}; k < d_; ++k)
             H_[i * d_ + k] = 0;
         }
@@ -94,7 +94,7 @@ namespace trng {
       template<typename iter>
       explicit param_type(iter first, iter last) {
         d_ = static_cast<size_type>(
-            trng::math::sqrt(static_cast<result_type>(std::distance(first, last))));
+            math::sqrt(static_cast<result_type>(std::distance(first, last))));
         H_.reserve(d_ * d_);
         for (size_type i{0}; i < d_ * d_; ++i, ++first)
           H_.push_back(*first);
@@ -104,12 +104,12 @@ namespace trng {
       friend class correlated_normal_dist;
 
       // EqualityComparable concept
-      friend bool operator==(const typename correlated_normal_dist::param_type &P1,
-                                    const typename correlated_normal_dist::param_type &P2) {
+      friend bool operator==(const param_type &P1,
+                                    const param_type &P2) {
         return P1.H_ == P2.H_;
       }
-      friend bool operator!=(const typename correlated_normal_dist::param_type &P1,
-                                    const typename correlated_normal_dist::param_type &P2) {
+      friend bool operator!=(const param_type &P1,
+                                    const param_type &P2) {
         return not(P1 == P2);
       }
 
@@ -165,7 +165,7 @@ namespace trng {
     // random numbers
     template<typename R>
     result_type operator()(R &r) {
-      normal_.push_back(trng::math::inv_Phi(utility::uniformoo<result_type>(r)));
+      normal_.push_back(math::inv_Phi(utility::uniformoo<result_type>(r)));
       result_type y{P.H_times(normal_)};
       if (normal_.size() == P.d())
         normal_.clear();

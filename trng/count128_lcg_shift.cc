@@ -69,24 +69,24 @@ namespace trng {
       parameter_type(uint128{0xfe2134b266a61770, 0x32095479a8f5500b}, 3935559000370003845u, 1u);
 
   // Random number engine concept
-  count128_lcg_shift::count128_lcg_shift(count128_lcg_shift::parameter_type P) : P{P} {}
+  count128_lcg_shift::count128_lcg_shift(const parameter_type &P) : P{P} {}
 
-  count128_lcg_shift::count128_lcg_shift(unsigned long s, count128_lcg_shift::parameter_type P) : P{P} { seed(s);
+  count128_lcg_shift::count128_lcg_shift(unsigned long s, const parameter_type &P) : P{P} { seed(s);
   }
 
   count128_lcg_shift::count128_lcg_shift(unsigned long long s,
-                                         count128_lcg_shift::parameter_type P) : P{P} {
+                                         const parameter_type &P) : P{P} {
     seed(s);
   }
 
   void count128_lcg_shift::seed() { (*this) = count128_lcg_shift(); }
 
   void count128_lcg_shift::seed(unsigned long s) {
-    S.r = uint128{static_cast<count128_lcg_shift::result_type>(s), static_cast<count128_lcg_shift::result_type>(s)};
+    S.r = uint128{static_cast<result_type>(s), static_cast<result_type>(s)};
   }
 
   void count128_lcg_shift::seed(unsigned long long s) {
-    S.r = uint128{static_cast<count128_lcg_shift::result_type>(s), static_cast<count128_lcg_shift::result_type>(s)};
+    S.r = uint128{static_cast<result_type>(s), static_cast<result_type>(s)};
   }
 
   // Equality comparable concept

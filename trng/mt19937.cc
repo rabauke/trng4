@@ -68,7 +68,7 @@ namespace trng {
 
   void mt19937::seed(unsigned long s) {
     S.mt[0] = s & 0xffffffffU;
-    for (S.mti = 1; S.mti < mt19937::N; ++S.mti)
+    for (S.mti = 1; S.mti < N; ++S.mti)
       S.mt[S.mti] =
           (1812433253U * (S.mt[S.mti - 1] ^ (S.mt[S.mti - 1] >> 30u)) + S.mti) & 0xffffffffU;
   }

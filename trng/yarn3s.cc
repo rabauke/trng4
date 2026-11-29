@@ -42,9 +42,9 @@ namespace trng {
   const yarn3s::parameter_type yarn3s::trng1 = parameter_type(1287767370, 1045931779, 58150106);
 
   // Random number engine concept
-  yarn3s::yarn3s(yarn3s::parameter_type P) : P{P} {}
+  yarn3s::yarn3s(parameter_type P) : P{P} {}
 
-  yarn3s::yarn3s(unsigned long s, yarn3s::parameter_type P) : P{P} { seed(s); }
+  yarn3s::yarn3s(unsigned long s, parameter_type P) : P{P} { seed(s); }
 
   void yarn3s::seed() { (*this) = yarn3s(); }
 
@@ -58,7 +58,7 @@ namespace trng {
     S.r[2] = 1;
   }
 
-  void yarn3s::seed(yarn3s::result_type s1, yarn3s::result_type s2, yarn3s::result_type s3) {
+  void yarn3s::seed(result_type s1, result_type s2, result_type s3) {
     S.r[0] = s1 % modulus;
     if (S.r[0] < 0)
       S.r[0] += modulus;

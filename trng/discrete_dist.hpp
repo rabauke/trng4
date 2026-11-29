@@ -104,10 +104,10 @@ namespace trng {
       friend bool operator==(const param_type &, const param_type &);
       template<typename char_t, typename traits_t>
       friend std::basic_ostream<char_t, traits_t> &operator<<(
-          std::basic_ostream<char_t, traits_t> &, const discrete_dist::param_type &);
+          std::basic_ostream<char_t, traits_t> &, const param_type &);
       template<typename char_t, typename traits_t>
       friend std::basic_istream<char_t, traits_t> &operator>>(
-          std::basic_istream<char_t, traits_t> &, discrete_dist::param_type &);
+          std::basic_istream<char_t, traits_t> &, param_type &);
     };
 
   private:

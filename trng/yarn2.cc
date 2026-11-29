@@ -41,9 +41,9 @@ namespace trng {
   const yarn2::parameter_type yarn2::LEcuyer2 = parameter_type(46325, 1084587);
 
   // Random number engine concept
-  yarn2::yarn2(yarn2::parameter_type P) : P{P} {}
+  yarn2::yarn2(parameter_type P) : P{P} {}
 
-  yarn2::yarn2(unsigned long s, yarn2::parameter_type P) : P{P} { seed(s); }
+  yarn2::yarn2(unsigned long s, parameter_type P) : P{P} { seed(s); }
 
   void yarn2::seed() { (*this) = yarn2(); }
 
@@ -56,7 +56,7 @@ namespace trng {
     S.r[1] = 1;
   }
 
-  void yarn2::seed(yarn2::result_type s1, yarn2::result_type s2) {
+  void yarn2::seed(result_type s1, result_type s2) {
     S.r[0] = s1 % modulus;
     if (S.r[0] < 0)
       S.r[0] += modulus;

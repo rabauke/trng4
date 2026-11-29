@@ -61,8 +61,8 @@ namespace trng {
     S.r[4] = 1;
   }
 
-  void yarn5s::seed(yarn5s::result_type s1, yarn5s::result_type s2, yarn5s::result_type s3,
-                    yarn5s::result_type s4, yarn5s::result_type s5) {
+  void yarn5s::seed(result_type s1, result_type s2, result_type s3,
+                    result_type s4, result_type s5) {
     S.r[0] = s1 % modulus;
     if (S.r[0] < 0)
       S.r[0] += modulus;

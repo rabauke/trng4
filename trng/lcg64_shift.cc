@@ -68,21 +68,21 @@ namespace trng {
       parameter_type(3935559000370003845u, 1u);
 
   // Random number engine concept
-  lcg64_shift::lcg64_shift(lcg64_shift::parameter_type P) : P{P} {}
+  lcg64_shift::lcg64_shift(parameter_type P) : P{P} {}
 
-  lcg64_shift::lcg64_shift(unsigned long s, lcg64_shift::parameter_type P) : P{P} { seed(s);
+  lcg64_shift::lcg64_shift(unsigned long s, parameter_type P) : P{P} { seed(s);
   }
 
-  lcg64_shift::lcg64_shift(unsigned long long s, lcg64_shift::parameter_type P) : P{P} {
+  lcg64_shift::lcg64_shift(unsigned long long s, parameter_type P) : P{P} {
     seed(s);
   }
 
   void lcg64_shift::seed() { (*this) = lcg64_shift(); }
 
-  void lcg64_shift::seed(unsigned long s) { S.r = static_cast<lcg64_shift::result_type>(s); }
+  void lcg64_shift::seed(unsigned long s) { S.r = static_cast<result_type>(s); }
 
   void lcg64_shift::seed(unsigned long long s) {
-    S.r = static_cast<lcg64_shift::result_type>(s);
+    S.r = static_cast<result_type>(s);
   }
 
   // Equality comparable concept

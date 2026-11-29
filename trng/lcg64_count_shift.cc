@@ -70,15 +70,16 @@ namespace trng {
       parameter_type(3935559000370003845u, 1u, 1425089352415399810u);
 
   // Random number engine concept
-  lcg64_count_shift::lcg64_count_shift(lcg64_count_shift::parameter_type P) : P{P} {}
+  lcg64_count_shift::lcg64_count_shift(const parameter_type &P) : P{P} {
+  }
 
-  lcg64_count_shift::lcg64_count_shift(unsigned long s, lcg64_count_shift::parameter_type P)
+  lcg64_count_shift::lcg64_count_shift(unsigned long s, const parameter_type &P)
       : P{P} {
     seed(s);
   }
 
   lcg64_count_shift::lcg64_count_shift(unsigned long long s,
-                                       lcg64_count_shift::parameter_type P)
+                                       const parameter_type &P)
       : P{P} {
     seed(s);
   }
@@ -86,13 +87,13 @@ namespace trng {
   void lcg64_count_shift::seed() { (*this) = lcg64_count_shift(); }
 
   void lcg64_count_shift::seed(unsigned long s) {
-    S.r = static_cast<lcg64_count_shift::result_type>(s);
-    S.count = static_cast<lcg64_count_shift::result_type>(s) % modulus;
+    S.r = static_cast<result_type>(s);
+    S.count = static_cast<result_type>(s) % modulus;
   }
 
   void lcg64_count_shift::seed(unsigned long long s) {
-    S.r = static_cast<lcg64_count_shift::result_type>(s);
-    S.count = static_cast<lcg64_count_shift::result_type>(s) % modulus;
+    S.r = static_cast<result_type>(s);
+    S.count = static_cast<result_type>(s) % modulus;
   }
 
   // Equality comparable concept

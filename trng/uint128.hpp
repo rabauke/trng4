@@ -367,7 +367,7 @@ namespace trng {
       }
 
       uint128 operator++(int) {
-        auto copy{*this};
+        const auto copy{*this};
         ++(*this);
         return copy;
       }
@@ -378,7 +378,7 @@ namespace trng {
       }
 
       uint128 operator--(int) {
-        auto copy{*this};
+        const auto copy{*this};
         --(*this);
         return copy;
       }
@@ -443,13 +443,13 @@ namespace trng {
     template<typename T, typename TRAIT>
     std::basic_ostream<T, TRAIT> &operator<<(std::basic_ostream<T, TRAIT> &out,
                                              const uint128 &value) {
-      return trng::impl::operator<<(out, value);
+      return impl::operator<<(out, value);
     }
 
 
     template<typename T, typename TRAIT>
     std::basic_istream<T, TRAIT> &operator>>(std::basic_istream<T, TRAIT> &in, uint128 &value) {
-      return trng::impl::operator>>(in, value);
+      return impl::operator>>(in, value);
     }
 
 #endif
@@ -627,7 +627,7 @@ namespace trng {
       }
 
       uint128 operator++(int) {
-        auto copy{*this};
+        const auto copy{*this};
         ++(*this);
         return copy;
       }
@@ -640,7 +640,7 @@ namespace trng {
       }
 
       uint128 operator--(int) {
-        auto copy{*this};
+        const auto copy{*this};
         --(*this);
         return copy;
       }
@@ -695,8 +695,8 @@ namespace trng {
         if (s == 0)
           return a;
         if (s < 64)
-          return uint128::create(a.m_hi >> s, (a.m_lo >> s) | (a.m_hi << (64 - s)));
-        return uint128::create(0, a.m_hi >> (s - 64));
+          return create(a.m_hi >> s, (a.m_lo >> s) | (a.m_hi << (64 - s)));
+        return create(0, a.m_hi >> (s - 64));
       }
 
       friend uint128 operator<<(uint128 a, int s) {
@@ -705,8 +705,8 @@ namespace trng {
         if (s == 0)
           return a;
         if (s < 64)
-          return uint128::create((a.m_hi << s) | (a.m_lo >> (64 - s)), a.m_lo << s);
-        return uint128::create(a.m_lo << (s - 64), 0);
+          return create((a.m_hi << s) | (a.m_lo >> (64 - s)), a.m_lo << s);
+        return create(a.m_lo << (s - 64), 0);
       }
     };
 
@@ -714,13 +714,13 @@ namespace trng {
     template<typename T, typename TRAIT>
     std::basic_ostream<T, TRAIT> &operator<<(std::basic_ostream<T, TRAIT> &out,
                                              const uint128 &value) {
-      return trng::impl::operator<<(out, value);
+      return impl::operator<<(out, value);
     }
 
 
     template<typename T, typename TRAIT>
     std::basic_istream<T, TRAIT> &operator>>(std::basic_istream<T, TRAIT> &in, uint128 &value) {
-      return trng::impl::operator>>(in, value);
+      return impl::operator>>(in, value);
     }
 
   }  // namespace portable_impl

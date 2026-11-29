@@ -127,10 +127,11 @@ namespace trng {
   // -------------------------------------------------------------------
 
   // EqualityComparable concept
-  bool operator==(const poisson_dist::param_type &P1, const poisson_dist::param_type &P2) {
+  inline bool operator==(const poisson_dist::param_type &P1, const poisson_dist::param_type &P2) {
     return P1.mu() == P2.mu();
   }
-  bool operator!=(const poisson_dist::param_type &P1, const poisson_dist::param_type &P2) {
+
+  inline bool operator!=(const poisson_dist::param_type &P1, const poisson_dist::param_type &P2) {
     return not(P1 == P2);
   }
 
@@ -162,10 +163,11 @@ namespace trng {
   // -------------------------------------------------------------------
 
   // EqualityComparable concept
-  bool operator==(const poisson_dist &g1, const poisson_dist &g2) {
+  inline bool operator==(const poisson_dist &g1, const poisson_dist &g2) {
     return g1.param() == g2.param();
   }
-  bool operator!=(const poisson_dist &g1, const poisson_dist &g2) {
+
+  inline bool operator!=(const poisson_dist &g1, const poisson_dist &g2) {
     return g1.param() != g2.param();
   }
 

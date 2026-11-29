@@ -61,7 +61,7 @@ namespace trng {
 
     template<typename F>
     explicit vector(F f) {
-      static_assert(trng::utility::is_same<T, decltype(f(0))>::value,
+      static_assert(utility::is_same<T, decltype(f(0))>::value,
                     "wrong return type of functor");
       data.reserve(n);
       for (size_type i{0}; i < n; ++i)
@@ -71,7 +71,7 @@ namespace trng {
     template<typename... Ts>
     explicit vector(Ts... t) : data{t...} {
       static_assert(sizeof...(Ts) == n, "wrong number of arguments");
-      static_assert(trng::utility::is_same<T, Ts...>::value,
+      static_assert(utility::is_same<T, Ts...>::value,
                     "wrong type in constructor argument");
     }
 
@@ -100,7 +100,7 @@ namespace trng {
 
     template<typename F>
     explicit matrix(F f) {
-      static_assert(trng::utility::is_same<T, decltype(f(0, 0))>::value,
+      static_assert(utility::is_same<T, decltype(f(0, 0))>::value,
                     "wrong return type of functor");
       data.reserve(n * n);
       for (size_type i{0}; i < n; ++i)
@@ -111,7 +111,7 @@ namespace trng {
     template<typename... Ts>
     explicit matrix(Ts... t) : data{t...} {
       static_assert(sizeof...(Ts) == n * n, "wrong number of arguments");
-      static_assert(trng::utility::is_same<T, Ts...>::value,
+      static_assert(utility::is_same<T, Ts...>::value,
                     "wrong type in constructor argument");
     }
 

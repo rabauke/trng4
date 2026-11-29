@@ -108,7 +108,7 @@ namespace trng {
       template<typename char_t, typename traits_t>
       friend std::basic_istream<char_t, traits_t> &operator>>(
           std::basic_istream<char_t, traits_t> &in, parameter_type &P) {
-        parameter_type P_new;
+        const parameter_type P_new;
         std::ios_base::fmtflags flags(in.flags());
         in.flags(std::ios_base::dec | std::ios_base::fixed | std::ios_base::left);
         in >> utility::delim('(') >> utility::delim(')');
@@ -192,7 +192,7 @@ namespace trng {
         std::basic_ostream<char_t, traits_t> &out, const mt19937_64 &R) {
       std::ios_base::fmtflags flags(out.flags());
       out.flags(std::ios_base::dec | std::ios_base::fixed | std::ios_base::left);
-      out << '[' << mt19937_64::name() << ' ' << R.P << ' ' << R.S << ']';
+      out << '[' << name() << ' ' << R.P << ' ' << R.S << ']';
       out.flags(flags);
       return out;
     }
@@ -200,12 +200,12 @@ namespace trng {
     template<typename char_t, typename traits_t>
     friend std::basic_istream<char_t, traits_t> &operator>>(
         std::basic_istream<char_t, traits_t> &in, mt19937_64 &R) {
-      mt19937_64::parameter_type P_new;
-      mt19937_64::status_type S_new;
+      parameter_type P_new;
+      status_type S_new;
       std::ios_base::fmtflags flags(in.flags());
       in.flags(std::ios_base::dec | std::ios_base::fixed | std::ios_base::left);
       in >> utility::ignore_spaces();
-      in >> utility::delim('[') >> utility::delim(mt19937_64::name()) >> utility::delim(' ') >>
+      in >> utility::delim('[') >> utility::delim(name()) >> utility::delim(' ') >>
           P_new >> utility::delim(' ') >> S_new >> utility::delim(']');
       if (in) {
         R.P = P_new;
@@ -229,19 +229,19 @@ namespace trng {
 
   inline mt19937_64::result_type mt19937_64::operator()() {
     const result_type mag01[2]{0u, 0xB5026F5AA96619E9u};
-    if (S.mti >= mt19937_64::N) {  // generate N words at one time
+    if (S.mti >= N) {  // generate N words at one time
       int i{0};
-      for (; i < mt19937_64::N - mt19937_64::M; ++i) {
-        const result_type x{(S.mt[i] & mt19937_64::UM) | (S.mt[i + 1] & mt19937_64::LM)};
-        S.mt[i] = S.mt[i + mt19937_64::M] ^ (x >> 1u) ^ mag01[static_cast<int>(x & 1u)];
+      for (; i < N - M; ++i) {
+        const result_type x{(S.mt[i] & UM) | (S.mt[i + 1] & LM)};
+        S.mt[i] = S.mt[i + M] ^ (x >> 1u) ^ mag01[static_cast<int>(x & 1u)];
       }
-      for (; i < mt19937_64::N - 1; ++i) {
-        const result_type x{(S.mt[i] & mt19937_64::UM) | (S.mt[i + 1] & mt19937_64::LM)};
-        S.mt[i] = S.mt[i + (mt19937_64::M - mt19937_64::N)] ^ (x >> 1u) ^
+      for (; i < N - 1; ++i) {
+        const result_type x{(S.mt[i] & UM) | (S.mt[i + 1] & LM)};
+        S.mt[i] = S.mt[i + (M - N)] ^ (x >> 1u) ^
                   mag01[static_cast<int>(x & 1u)];
       }
-      const result_type x{(S.mt[mt19937_64::N - 1] & UM) | (S.mt[0] & LM)};
-      S.mt[N - 1] = S.mt[mt19937_64::M - 1] ^ (x >> 1u) ^ mag01[static_cast<int>(x & 1u)];
+      const result_type x{(S.mt[N - 1] & UM) | (S.mt[0] & LM)};
+      S.mt[N - 1] = S.mt[M - 1] ^ (x >> 1u) ^ mag01[static_cast<int>(x & 1u)];
       S.mti = 0;
     }
     result_type x{S.mt[S.mti++]};

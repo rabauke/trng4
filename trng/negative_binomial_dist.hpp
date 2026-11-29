@@ -156,12 +156,12 @@ namespace trng {
   // -------------------------------------------------------------------
 
   // EqualityComparable concept
-  bool operator==(const negative_binomial_dist::param_type &P1,
+  inline bool operator==(const negative_binomial_dist::param_type &P1,
                   const negative_binomial_dist::param_type &P2) {
     return P1.p() == P2.p() and P1.r() == P2.r();
   }
 
-  bool operator!=(const negative_binomial_dist::param_type &P1,
+  inline bool operator!=(const negative_binomial_dist::param_type &P1,
                   const negative_binomial_dist::param_type &P2) {
     return not(P1 == P2);
   }
@@ -195,10 +195,11 @@ namespace trng {
   // -------------------------------------------------------------------
 
   // EqualityComparable concept
-  bool operator==(const negative_binomial_dist &g1, const negative_binomial_dist &g2) {
+  inline bool operator==(const negative_binomial_dist &g1, const negative_binomial_dist &g2) {
     return g1.param() == g2.param();
   }
-  bool operator!=(const negative_binomial_dist &g1, const negative_binomial_dist &g2) {
+
+  inline bool operator!=(const negative_binomial_dist &g1, const negative_binomial_dist &g2) {
     return g1.param() != g2.param();
   }
 

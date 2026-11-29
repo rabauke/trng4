@@ -198,7 +198,7 @@ namespace trng {
         std::basic_ostream<char_t, traits_t> &out, const lcg64_shift &R) {
       std::ios_base::fmtflags flags(out.flags());
       out.flags(std::ios_base::dec | std::ios_base::fixed | std::ios_base::left);
-      out << '[' << lcg64_shift::name() << ' ' << R.P << ' ' << R.S << ']';
+      out << '[' << name() << ' ' << R.P << ' ' << R.S << ']';
       out.flags(flags);
       return out;
     }
@@ -206,12 +206,12 @@ namespace trng {
     template<typename char_t, typename traits_t>
     friend std::basic_istream<char_t, traits_t> &operator>>(
         std::basic_istream<char_t, traits_t> &in, lcg64_shift &R) {
-      lcg64_shift::parameter_type P_new;
-      lcg64_shift::status_type S_new;
+      parameter_type P_new;
+      status_type S_new;
       std::ios_base::fmtflags flags(in.flags());
       in.flags(std::ios_base::dec | std::ios_base::fixed | std::ios_base::left);
       in >> utility::ignore_spaces();
-      in >> utility::delim('[') >> utility::delim(lcg64_shift::name()) >> utility::delim(' ') >>
+      in >> utility::delim('[') >> utility::delim(name()) >> utility::delim(' ') >>
           P_new >> utility::delim(' ') >> S_new >> utility::delim(']');
       if (in) {
         R.P = P_new;
@@ -269,7 +269,7 @@ namespace trng {
 
   // compute floor(log_2(x))
   TRNG_CUDA_ENABLE
-  inline unsigned int lcg64_shift::log2_floor(lcg64_shift::result_type x) {
+  inline unsigned int lcg64_shift::log2_floor(result_type x) {
     unsigned int y{0};
     while (x > 0) {
       x >>= 1u;
@@ -281,9 +281,9 @@ namespace trng {
 
   // compute pow(x, n)
   TRNG_CUDA_ENABLE
-  inline lcg64_shift::result_type lcg64_shift::pow(lcg64_shift::result_type x,
-                                                   lcg64_shift::result_type n) {
-    lcg64_shift::result_type result{1};
+  inline lcg64_shift::result_type lcg64_shift::pow(result_type x,
+                                                   result_type n) {
+    result_type result{1};
     while (n > 0) {
       if ((n & 1u) > 0)
         result *= x;
@@ -295,8 +295,8 @@ namespace trng {
 
   // compute prod(1+a^(2^i), i=0..l-1)
   TRNG_CUDA_ENABLE
-  inline lcg64_shift::result_type lcg64_shift::g(unsigned int l, lcg64_shift::result_type a) {
-    lcg64_shift::result_type p = a, res = 1;
+  inline lcg64_shift::result_type lcg64_shift::g(unsigned int l, result_type a) {
+    result_type p = a, res = 1;
     for (unsigned i{0}; i < l; ++i) {
       res *= 1 + p;
       p *= p;
@@ -306,12 +306,12 @@ namespace trng {
 
   // compute sum(a^i, i=0..s-1)
   TRNG_CUDA_ENABLE
-  inline lcg64_shift::result_type lcg64_shift::f(lcg64_shift::result_type s,
-                                                 lcg64_shift::result_type a) {
+  inline lcg64_shift::result_type lcg64_shift::f(result_type s,
+                                                 result_type a) {
     if (s == 0)
       return 0;
     const unsigned int e{log2_floor(s)};
-    lcg64_shift::result_type y{0}, p{a};
+    result_type y{0}, p{a};
     for (unsigned int l{0}; l <= e; ++l) {
       if (((1ull << l) & s) > 0) {
         y = g(l, a) + p * y;

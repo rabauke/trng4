@@ -52,9 +52,9 @@ namespace trng {
 
     // --- trigonometric functions ---------------------------------------
 
-    using ::std::sin;
-    using ::std::cos;
-    using ::std::tan;
+    using std::sin;
+    using std::cos;
+    using std::tan;
 
     inline float sec(float x) { return 1.0f / cos(x); }
     inline double sec(double x) { return 1.0 / cos(x); }
@@ -74,10 +74,10 @@ namespace trng {
     inline long double cot(long double x) { return cos(x) / sin(x); }
 #endif
 
-    using ::std::asin;
-    using ::std::acos;
-    using ::std::atan;
-    using ::std::atan2;
+    using std::asin;
+    using std::acos;
+    using std::atan;
+    using std::atan2;
 
     inline float atan(float y, float x) { return atan2(y, x); }
     inline double atan(double y, double x) { return atan2(y, x); }
@@ -85,9 +85,9 @@ namespace trng {
 
     // --- hyperbolic functions ------------------------------------------
 
-    using ::std::sinh;
-    using ::std::cosh;
-    using ::std::tanh;
+    using std::sinh;
+    using std::cosh;
+    using std::tanh;
 
     inline float sech(float x) { return 1.0f / cosh(x); }
     inline double sech(double x) { return 1.0 / cosh(x); }
@@ -101,44 +101,44 @@ namespace trng {
     inline double coth(double x) { return cosh(x) / sinh(x); }
     inline long double coth(long double x) { return cosh(x) / sinh(x); }
 
-    using ::std::asinh;
-    using ::std::acosh;
-    using ::std::atanh;
+    using std::asinh;
+    using std::acosh;
+    using std::atanh;
 
-    inline float asech(float x) { return ::std::acosh(1.0f / x); }
-    inline double asech(double x) { return ::std::acosh(1.0 / x); }
-    inline long double asech(long double x) { return ::std::acosh(1.0l / x); }
+    inline float asech(float x) { return acosh(1.0f / x); }
+    inline double asech(double x) { return acosh(1.0 / x); }
+    inline long double asech(long double x) { return acosh(1.0l / x); }
 
-    inline float acsch(float x) { return ::std::asinh(1.0f / x); }
-    inline double acsch(double x) { return ::std::asinh(1.0 / x); }
-    inline long double acsch(long double x) { return ::std::asinh(1.0l / x); }
+    inline float acsch(float x) { return asinh(1.0f / x); }
+    inline double acsch(double x) { return asinh(1.0 / x); }
+    inline long double acsch(long double x) { return asinh(1.0l / x); }
 
-    inline float acoth(float x) { return 0.5f * ::std::log((x + 1.0f) / (x - 1.0f)); }
-    inline double acoth(double x) { return 0.5 * ::std::log((x + 1.0) / (x - 1.0)); }
+    inline float acoth(float x) { return 0.5f * std::log((x + 1.0f) / (x - 1.0f)); }
+    inline double acoth(double x) { return 0.5 * std::log((x + 1.0) / (x - 1.0)); }
     inline long double acoth(long double x) {
-      return 0.5l * ::std::log((x + 1.0l) / (x - 1.0l));
+      return 0.5l * std::log((x + 1.0l) / (x - 1.0l));
     }
 
     // --- exponential functions -----------------------------------------
 
-    using ::std::exp;
+    using std::exp;
 
 #if defined(__ICC) || defined(__ICL) || defined(__ECC) || defined(__ECL)
     inline float exp10(float x) { return ::exp10f(x); }
     using ::exp10;
     inline long double exp10(long double x) { return ::exp10l(x); }
 #else
-    inline float exp10(float x) { return ::std::pow(10.0f, x); }
-    inline double exp10(double x) { return ::std::pow(10.0, x); }
-    inline long double exp10(long double x) { return ::std::pow(10.0l, x); }
+    inline float exp10(float x) { return std::pow(10.0f, x); }
+    inline double exp10(double x) { return std::pow(10.0, x); }
+    inline long double exp10(long double x) { return std::pow(10.0l, x); }
 #endif
 
-    using ::std::exp2;
-    using ::std::expm1;
+    using std::exp2;
+    using std::expm1;
 
-    using ::std::frexp;
-    using ::std::ldexp;
-    using ::std::log;
+    using std::frexp;
+    using std::ldexp;
+    using std::log;
 
     TRNG_CUDA_ENABLE
     inline float ln(float x) { return log(x); }
@@ -152,55 +152,55 @@ namespace trng {
     inline double log(double b, double x) { return log(x) * log(b); }
     inline long double log(long double b, long double x) { return log(x) * log(b); }
 
-    using ::std::log10;
-    using ::std::log2;
+    using std::log10;
+    using std::log2;
 
     TRNG_CUDA_ENABLE
-    inline float ln1p(float x) { return ::std::log1p(x); }
+    inline float ln1p(float x) { return std::log1p(x); }
 
     TRNG_CUDA_ENABLE
-    inline double ln1p(double x) { return ::std::log1p(x); }
+    inline double ln1p(double x) { return std::log1p(x); }
 
-    inline long double ln1p(long double x) { return ::std::log1p(x); }
+    inline long double ln1p(long double x) { return std::log1p(x); }
 
-    using ::std::pow;
-    using ::std::sqrt;
-    inline float sqrt(float r, float x) { return ::std::pow(x, 1.0f / r); }
-    inline double sqrt(double r, double x) { return ::std::pow(x, 1.0 / r); }
-    inline long double sqrt(long double r, long double x) { return ::std::pow(x, 1.0l / r); }
+    using std::pow;
+    using std::sqrt;
+    inline float sqrt(float r, float x) { return pow(x, 1.0f / r); }
+    inline double sqrt(double r, double x) { return pow(x, 1.0 / r); }
+    inline long double sqrt(long double r, long double x) { return pow(x, 1.0l / r); }
 
     // --- nearest integer functions -------------------------------------
 
-    using ::std::ceil;
-    using ::std::floor;
-    using ::std::modf;
-    using ::std::round;
+    using std::ceil;
+    using std::floor;
+    using std::modf;
+    using std::round;
 
     // --- misc functions ------------------------------------------------
 
-    using ::std::fmod;
-    using ::std::abs;
-    using ::std::fabs;
+    using std::fmod;
+    using std::abs;
+    using std::fabs;
 
     inline float frac(float x) {
       float dummy;
-      return ::std::modf(x, &dummy);
+      return modf(x, &dummy);
     }
     inline double frac(double x) {
       double dummy;
-      return ::std::modf(x, &dummy);
+      return modf(x, &dummy);
     }
     inline long double frac(long double x) {
       long double dummy;
-      return ::std::modf(x, &dummy);
+      return modf(x, &dummy);
     }
 
-    using ::std::copysign;
-    using ::std::signbit;
+    using std::copysign;
+    using std::signbit;
 
-    using ::std::isfinite;
-    using ::std::isnan;
-    using ::std::isnormal;
+    using std::isfinite;
+    using std::isnan;
+    using std::isnormal;
 
   }  // namespace math
 

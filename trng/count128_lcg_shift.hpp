@@ -155,12 +155,12 @@ namespace trng {
     static TRNG4_EXPORT const parameter_type LEcuyer3;
 
     // Random number engine concept
-    explicit count128_lcg_shift(parameter_type = Default);
-    explicit count128_lcg_shift(unsigned long, parameter_type = Default);
-    explicit count128_lcg_shift(unsigned long long, parameter_type = Default);
+    explicit count128_lcg_shift(const parameter_type & = Default);
+    explicit count128_lcg_shift(unsigned long, const parameter_type & = Default);
+    explicit count128_lcg_shift(unsigned long long, const parameter_type & = Default);
 
     template<typename gen>
-    explicit count128_lcg_shift(gen &g, parameter_type P = Default) : P{P} {
+    explicit count128_lcg_shift(gen &g, const parameter_type &P = Default) : P{P} {
       seed(g);
     }
 
@@ -187,7 +187,7 @@ namespace trng {
         std::basic_ostream<char_t, traits_t> &out, const count128_lcg_shift &R) {
       std::ios_base::fmtflags flags(out.flags());
       out.flags(std::ios_base::dec | std::ios_base::fixed | std::ios_base::left);
-      out << '[' << count128_lcg_shift::name() << ' ' << R.P << ' ' << R.S << ']';
+      out << '[' << name() << ' ' << R.P << ' ' << R.S << ']';
       out.flags(flags);
       return out;
     }
@@ -195,12 +195,12 @@ namespace trng {
     template<typename char_t, typename traits_t>
     friend std::basic_istream<char_t, traits_t> &operator>>(
         std::basic_istream<char_t, traits_t> &in, count128_lcg_shift &R) {
-      count128_lcg_shift::parameter_type P_new;
-      count128_lcg_shift::status_type S_new;
+      parameter_type P_new;
+      status_type S_new;
       std::ios_base::fmtflags flags(in.flags());
       in.flags(std::ios_base::dec | std::ios_base::fixed | std::ios_base::left);
       in >> utility::ignore_spaces();
-      in >> utility::delim('[') >> utility::delim(count128_lcg_shift::name()) >>
+      in >> utility::delim('[') >> utility::delim(name()) >>
           utility::delim(' ') >> P_new >> utility::delim(' ') >> S_new >> utility::delim(']');
       if (in) {
         R.P = P_new;
@@ -230,8 +230,6 @@ namespace trng {
     status_type S;
     static const char *const name_str;
 
-    TRNG_CUDA_ENABLE
-    void backward();
     TRNG_CUDA_ENABLE
     void step();
   };

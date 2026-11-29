@@ -68,7 +68,7 @@ namespace trng {
     // ---------------------------------------------------------------
 
     template<typename T>
-    TRNG_CUDA_ENABLE void swap(T &a, T &b) {
+    TRNG_CUDA_ENABLE void swap(T &a, T &b) noexcept {
       T c(b);
       b = a;
       a = c;
@@ -92,7 +92,8 @@ namespace trng {
       friend std::basic_istream<char_t, traits_t> &operator>>(
           std::basic_istream<char_t, traits_t> &in, const delim_str &d) {
         char_t c{0};
-        std::size_t len{std::strlen(d.str)}, i{0};
+        const std::size_t len{std::strlen(d.str)};
+        std::size_t i{0};
         while (i < len and not(in.get(c) and c != d.str[i])) {
           ++i;
         }

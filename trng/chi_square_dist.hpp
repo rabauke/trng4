@@ -78,8 +78,8 @@ namespace trng {
       }
 
       friend TRNG_CUDA_ENABLE bool operator!=(
-          const typename chi_square_dist<float_t>::param_type &P1,
-          const typename chi_square_dist<float_t>::param_type &P2) {
+          const param_type &P1,
+          const param_type &P2) {
         return not(P1 == P2);
       }
 

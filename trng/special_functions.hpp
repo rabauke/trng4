@@ -53,8 +53,8 @@ namespace trng {
 
     // --- error function and complementary error function--------------
 
-    using ::std::erf;
-    using ::std::erfc;
+    using std::erf;
+    using std::erfc;
 
     // --- x - ln(1 + x) -----------------------------------------------
 
@@ -101,17 +101,17 @@ namespace trng {
 
     TRNG_CUDA_ENABLE
     inline float ln_Gamma(float x) {
-      return ::std::lgamma(x);
+      return std::lgamma(x);
     }
 
     TRNG_CUDA_ENABLE
     inline double ln_Gamma(double x) {
-      return ::std::lgamma(x);
+      return std::lgamma(x);
     }
 
 #if !(defined TRNG_CUDA)
     inline long double ln_Gamma(long double x) {
-      return ::std::lgamma(x);
+      return std::lgamma(x);
     }
 #endif
 
@@ -119,17 +119,17 @@ namespace trng {
 
     TRNG_CUDA_ENABLE
     inline float Gamma(float x) {
-      return ::std::tgamma(x);
+      return std::tgamma(x);
     }
 
     TRNG_CUDA_ENABLE
     inline double Gamma(double x) {
-      return ::std::tgamma(x);
+      return std::tgamma(x);
     }
 
 #if !(defined TRNG_CUDA)
     inline long double Gamma(long double x) {
-      return ::std::tgamma(x);
+      return std::tgamma(x);
     }
 #endif
 
@@ -643,7 +643,7 @@ namespace trng {
               rx = x;
           } else {
             temp = psq;
-            psq++;
+            ++psq;
           }
         }
         y *= exp(p * ln(x) + (q - 1) * ln(cx)) / p / norm;
