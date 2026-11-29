@@ -300,17 +300,17 @@ namespace trng {
 
       explicit operator long double() const { return static_cast<long double>(value); }
 
-      friend inline bool operator==(uint128 a, uint128 b) { return a.value == b.value; }
+      friend bool operator==(uint128 a, uint128 b) { return a.value == b.value; }
 
-      friend inline bool operator!=(uint128 a, uint128 b) { return a.value != b.value; }
+      friend bool operator!=(uint128 a, uint128 b) { return a.value != b.value; }
 
-      friend inline bool operator<(uint128 a, uint128 b) { return a.value < b.value; }
+      friend bool operator<(uint128 a, uint128 b) { return a.value < b.value; }
 
-      friend inline bool operator<=(uint128 a, uint128 b) { return a.value <= b.value; }
+      friend bool operator<=(uint128 a, uint128 b) { return a.value <= b.value; }
 
-      friend inline bool operator>(uint128 a, uint128 b) { return a.value > b.value; }
+      friend bool operator>(uint128 a, uint128 b) { return a.value > b.value; }
 
-      friend inline bool operator>=(uint128 a, uint128 b) { return a.value >= b.value; }
+      friend bool operator>=(uint128 a, uint128 b) { return a.value >= b.value; }
 
       uint128 operator+() const { return *this; }
 
@@ -341,23 +341,23 @@ namespace trng {
         return *this;
       }
 
-      friend inline uint128 operator+(uint128 a, uint128 b) {
+      friend uint128 operator+(uint128 a, uint128 b) {
         return create(a.value + b.value);
       }
 
-      friend inline uint128 operator-(uint128 a, uint128 b) {
+      friend uint128 operator-(uint128 a, uint128 b) {
         return create(a.value - b.value);
       }
 
-      friend inline uint128 operator*(uint128 a, uint128 b) {
+      friend uint128 operator*(uint128 a, uint128 b) {
         return create(a.value * b.value);
       }
 
-      friend inline uint128 operator/(uint128 a, uint128 b) {
+      friend uint128 operator/(uint128 a, uint128 b) {
         return create(a.value / b.value);
       }
 
-      friend inline uint128 operator%(uint128 a, uint128 b) {
+      friend uint128 operator%(uint128 a, uint128 b) {
         return create(a.value % b.value);
       }
 
@@ -398,15 +398,15 @@ namespace trng {
         return *this;
       }
 
-      friend inline uint128 operator|(uint128 a, uint128 b) {
+      friend uint128 operator|(uint128 a, uint128 b) {
         return create(a.value | b.value);
       }
 
-      friend inline uint128 operator&(uint128 a, uint128 b) {
+      friend uint128 operator&(uint128 a, uint128 b) {
         return create(a.value & b.value);
       }
 
-      friend inline uint128 operator^(uint128 a, uint128 b) {
+      friend uint128 operator^(uint128 a, uint128 b) {
         return create(a.value ^ b.value);
       }
 
@@ -426,13 +426,13 @@ namespace trng {
         return *this;
       }
 
-      friend inline uint128 operator>>(uint128 a, int s) {
+      friend uint128 operator>>(uint128 a, int s) {
         if (s < 0)
           return a << (-s);
         return create(a.value >> s);
       }
 
-      friend inline uint128 operator<<(uint128 a, int s) {
+      friend uint128 operator<<(uint128 a, int s) {
         if (s < 0)
           return a >> (-s);
         return create(a.value << s);
@@ -484,27 +484,27 @@ namespace trng {
 
       explicit operator long double() const { return m_lo + 18446744073709551616.l * m_hi; }
 
-      friend inline bool operator==(uint128 a, uint128 b) {
+      friend bool operator==(uint128 a, uint128 b) {
         return a.m_lo == b.m_lo and a.m_hi == b.m_hi;
       }
 
-      friend inline bool operator!=(uint128 a, uint128 b) {
+      friend bool operator!=(uint128 a, uint128 b) {
         return a.m_lo != b.m_lo or a.m_hi != b.m_hi;
       }
 
-      friend inline bool operator<(uint128 a, uint128 b) {
+      friend bool operator<(uint128 a, uint128 b) {
         return a.m_hi < b.m_hi or (a.m_hi == b.m_hi and a.m_lo < b.m_lo);
       }
 
-      friend inline bool operator<=(uint128 a, uint128 b) {
+      friend bool operator<=(uint128 a, uint128 b) {
         return a.m_hi < b.m_hi or (a.m_hi == b.m_hi and a.m_lo <= b.m_lo);
       }
 
-      friend inline bool operator>(uint128 a, uint128 b) {
+      friend bool operator>(uint128 a, uint128 b) {
         return a.m_hi > b.m_hi or (a.m_hi == b.m_hi and a.m_lo > b.m_lo);
       }
 
-      friend inline bool operator>=(uint128 a, uint128 b) {
+      friend bool operator>=(uint128 a, uint128 b) {
         return a.m_hi > b.m_hi or (a.m_hi == b.m_hi and a.m_lo >= b.m_lo);
       }
 
@@ -609,15 +609,15 @@ namespace trng {
         return *this;
       }
 
-      friend inline uint128 operator+(uint128 a, uint128 b) { return a += b; }
+      friend uint128 operator+(uint128 a, uint128 b) { return a += b; }
 
-      friend inline uint128 operator-(uint128 a, uint128 b) { return a -= b; }
+      friend uint128 operator-(uint128 a, uint128 b) { return a -= b; }
 
-      friend inline uint128 operator*(uint128 a, uint128 b) { return a *= b; }
+      friend uint128 operator*(uint128 a, uint128 b) { return a *= b; }
 
-      friend inline uint128 operator/(uint128 a, uint128 b) { return a /= b; }
+      friend uint128 operator/(uint128 a, uint128 b) { return a /= b; }
 
-      friend inline uint128 operator%(uint128 a, uint128 b) { return a %= b; }
+      friend uint128 operator%(uint128 a, uint128 b) { return a %= b; }
 
       uint128 &operator++() {
         ++m_lo;
@@ -663,15 +663,15 @@ namespace trng {
         return *this;
       }
 
-      friend inline uint128 operator|(uint128 a, uint128 b) {
+      friend uint128 operator|(uint128 a, uint128 b) {
         return create(a.m_hi | b.m_hi, a.m_lo | b.m_lo);
       }
 
-      friend inline uint128 operator&(uint128 a, uint128 b) {
+      friend uint128 operator&(uint128 a, uint128 b) {
         return create(a.m_hi & b.m_hi, a.m_lo & b.m_lo);
       }
 
-      friend inline uint128 operator^(uint128 a, uint128 b) {
+      friend uint128 operator^(uint128 a, uint128 b) {
         return create(a.m_hi ^ b.m_hi, a.m_lo ^ b.m_lo);
       }
 
@@ -689,7 +689,7 @@ namespace trng {
         return *this;
       }
 
-      friend inline uint128 operator>>(uint128 a, int s) {
+      friend uint128 operator>>(uint128 a, int s) {
         if (s < 0)
           return a << (-s);
         if (s == 0)
@@ -699,7 +699,7 @@ namespace trng {
         return uint128::create(0, a.m_hi >> (s - 64));
       }
 
-      friend inline uint128 operator<<(uint128 a, int s) {
+      friend uint128 operator<<(uint128 a, int s) {
         if (s < 0)
           return a >> (-s);
         if (s == 0)

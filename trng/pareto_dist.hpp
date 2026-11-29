@@ -76,12 +76,12 @@ namespace trng {
       friend class pareto_dist;
 
       // EqualityComparable concept
-      friend TRNG_CUDA_ENABLE inline bool operator==(const param_type &P1,
+      friend TRNG_CUDA_ENABLE bool operator==(const param_type &P1,
                                                      const param_type &P2) {
         return P1.gamma_ == P2.gamma_ and P1.theta_ == P2.theta_;
       }
 
-      friend TRNG_CUDA_ENABLE inline bool operator!=(const param_type &P1,
+      friend TRNG_CUDA_ENABLE bool operator!=(const param_type &P1,
                                                      const param_type &P2) {
         return not(P1 == P2);
       }

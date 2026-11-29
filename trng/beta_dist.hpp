@@ -88,12 +88,12 @@ namespace trng {
       friend class beta_dist;
 
       // EqualityComparable concept
-      friend TRNG_CUDA_ENABLE inline bool operator==(const param_type &P1,
+      friend TRNG_CUDA_ENABLE bool operator==(const param_type &P1,
                                                      const param_type &P2) {
         return P1.alpha_ == P2.alpha_;
       }
 
-      friend TRNG_CUDA_ENABLE inline bool operator!=(const param_type &P1,
+      friend TRNG_CUDA_ENABLE bool operator!=(const param_type &P1,
                                                      const param_type &P2) {
         return not(P1 == P2);
       }

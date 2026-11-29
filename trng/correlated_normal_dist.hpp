@@ -104,11 +104,11 @@ namespace trng {
       friend class correlated_normal_dist;
 
       // EqualityComparable concept
-      friend inline bool operator==(const typename correlated_normal_dist::param_type &P1,
+      friend bool operator==(const typename correlated_normal_dist::param_type &P1,
                                     const typename correlated_normal_dist::param_type &P2) {
         return P1.H_ == P2.H_;
       }
-      friend inline bool operator!=(const typename correlated_normal_dist::param_type &P1,
+      friend bool operator!=(const typename correlated_normal_dist::param_type &P1,
                                     const typename correlated_normal_dist::param_type &P2) {
         return not(P1 == P2);
       }

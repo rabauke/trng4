@@ -71,12 +71,12 @@ namespace trng {
       friend class rayleigh_dist;
 
       // EqualityComparable concept
-      friend TRNG_CUDA_ENABLE inline bool operator==(const param_type &p1,
+      friend TRNG_CUDA_ENABLE bool operator==(const param_type &p1,
                                                      const param_type &p2) {
         return p1.nu_ == p2.nu_;
       }
 
-      friend TRNG_CUDA_ENABLE inline bool operator!=(const param_type &p1,
+      friend TRNG_CUDA_ENABLE bool operator!=(const param_type &p1,
                                                      const param_type &p2) {
         return not(p1 == p2);
       }

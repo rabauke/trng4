@@ -59,11 +59,11 @@ namespace trng {
       friend class uniform01_dist<float_t>;
 
       // Equality comparable concept
-      friend TRNG_CUDA_ENABLE inline bool operator==(const param_type &, const param_type &) {
+      friend TRNG_CUDA_ENABLE bool operator==(const param_type &, const param_type &) {
         return true;
       }
 
-      friend TRNG_CUDA_ENABLE inline bool operator!=(const param_type &, const param_type &) {
+      friend TRNG_CUDA_ENABLE bool operator!=(const param_type &, const param_type &) {
         return false;
       }
 

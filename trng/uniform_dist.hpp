@@ -82,12 +82,12 @@ namespace trng {
       friend class uniform_dist<float_t>;
 
       // EqualityComparable concept
-      friend TRNG_CUDA_ENABLE inline bool operator==(const param_type &P1,
+      friend TRNG_CUDA_ENABLE bool operator==(const param_type &P1,
                                                      const param_type &P2) {
         return P1.a_ == P2.a_ and P1.b_ == P2.b_ and P1.d_ == P2.d_;
       }
 
-      friend TRNG_CUDA_ENABLE inline bool operator!=(const param_type &P1,
+      friend TRNG_CUDA_ENABLE bool operator!=(const param_type &P1,
                                                      const param_type &P2) {
         return not(P1 == P2);
       }

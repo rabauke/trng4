@@ -76,12 +76,12 @@ namespace trng {
       friend class cauchy_dist;
 
       // EqualityComparable concept
-      friend TRNG_CUDA_ENABLE inline bool operator==(const param_type &P1,
+      friend TRNG_CUDA_ENABLE bool operator==(const param_type &P1,
                                                      const param_type &P2) {
         return P1.theta_ == P2.theta_ and P1.eta_ == P2.eta_;
       }
 
-      friend TRNG_CUDA_ENABLE inline bool operator!=(const param_type &P1,
+      friend TRNG_CUDA_ENABLE bool operator!=(const param_type &P1,
                                                      const param_type &P2) {
         return not(P1 == P2);
       }

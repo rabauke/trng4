@@ -76,12 +76,12 @@ namespace trng {
       friend class powerlaw_dist;
 
       // EqualityComparable concept
-      friend TRNG_CUDA_ENABLE inline bool operator==(const param_type &p1,
+      friend TRNG_CUDA_ENABLE bool operator==(const param_type &p1,
                                                      const param_type &p2) {
         return p1.gamma_ == p2.gamma_ and p1.theta_ == p2.theta_;
       }
 
-      friend TRNG_CUDA_ENABLE inline bool operator!=(const param_type &p1,
+      friend TRNG_CUDA_ENABLE bool operator!=(const param_type &p1,
                                                      const param_type &p2) {
         return not(p1 == p2);
       }
