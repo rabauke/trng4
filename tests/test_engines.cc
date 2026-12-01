@@ -708,8 +708,8 @@ TEMPLATE_TEST_CASE("mwc engines carry and seeding", "", trng::mwc64x32, trng::mw
 
     R jumped = restored;
     R stepped = restored;
-    jumped.jump(64);
-    for (int i{0}; i < 64; ++i)
+    jumped.jump(1024);
+    for (int i{0}; i < 1024; ++i)
       stepped();
     REQUIRE(jumped == stepped);
   }
@@ -783,7 +783,8 @@ TEMPLATE_TEST_CASE("mwc engines jump", "", trng::mwc64x32, trng::mwc128x32, trng
                    trng::mwc192x) {
   using R = TestType;
   SECTION("jump equals stepping around the threshold") {
-    const unsigned long long ns[]{0, 1, 2, 31, 62, 63, 64, 65, 66, 100, 127, 128, 1000, 4097};
+    const unsigned long long ns[]{0,   1,   2,   31,  62,  63,   64,   65,   66,   100,
+                                  127, 128, 255, 256, 257, 1000, 1023, 1024, 1025, 4097};
     for (const unsigned long long n : ns) {
       R r1(42ul), r2(42ul);
       r1.jump(n);
