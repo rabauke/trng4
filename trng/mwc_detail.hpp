@@ -50,6 +50,11 @@ namespace trng {
   // such that a jump by n steps is a multiplication by (b^-1)^n mod m.  The moduli exceed
   // 64 bits, therefore integers are stored as arrays of 32-bit limbs (least significant
   // limb first) and the arithmetic needs neither division nor 128-bit integer types.
+  // Products modulo m are computed by Montgomery multiplication: for integers of N limbs
+  // and R = 2^(32 N), mont_mul() returns a * b / R mod m, and an integer is in Montgomery
+  // form when it is multiplied by R modulo m.  This code was inspired by the CUDA
+  // implementation of these generators in NVIDIA's CCCL, for which Rory Mitchell suggested
+  // the method.
   namespace mwc_detail {
 
     // The standard SplitMix64 output function.
@@ -108,18 +113,6 @@ namespace trng {
       uint32_t w[N];
     };
 
-    // a += b, returns the carry
-    template<int N>
-    TRNG_CUDA_ENABLE uint32_t add(limbs<N> &a, const limbs<N> &b) {
-      uint64_t carry{0};
-      for (int i{0}; i < N; ++i) {
-        const uint64_t t{static_cast<uint64_t>(a.w[i]) + b.w[i] + carry};
-        a.w[i] = static_cast<uint32_t>(t);
-        carry = t >> 32u;
-      }
-      return static_cast<uint32_t>(carry);
-    }
-
     // a -= b, modulo 2^(32 N)
     template<int N>
     TRNG_CUDA_ENABLE void sub(limbs<N> &a, const limbs<N> &b) {
@@ -143,54 +136,63 @@ namespace trng {
       return true;
     }
 
-    // a = (a + b) mod m, requires a < m and b < m
+    // a = a * b / 2^(32 N) mod m (Montgomery multiplication), requires b < m and
+    // 2^(32 N - 1) < m; as m = A * b^k - 1, the usual factor -1 / m mod 2^32 is one
     template<int N>
-    TRNG_CUDA_ENABLE void add_mod(limbs<N> &a, const limbs<N> &b, const limbs<N> &m) {
-      const uint32_t carry{add(a, b)};
-      if (carry != 0 or geq(a, m))
+    TRNG_CUDA_ENABLE void mont_mul(limbs<N> &a, const limbs<N> &b, const limbs<N> &m) {
+      uint32_t t[N + 1];
+      for (int i{0}; i <= N; ++i)
+        t[i] = 0;
+      for (int i{0}; i < N; ++i) {
+        // t = (t + a_i * b + u * m) / 2^32, where u makes the division exact
+        const uint64_t ai{a.w[i]};
+        const uint64_t u{static_cast<uint32_t>(t[0] + ai * b.w[0])};
+        uint64_t cb{0}, cm{0};
+        for (int j{0}; j < N; ++j) {
+          cb += t[j] + ai * b.w[j];
+          cm += static_cast<uint32_t>(cb) + u * m.w[j];
+          if (j != 0)
+            t[j - 1] = static_cast<uint32_t>(cm);
+          cb >>= 32u;
+          cm >>= 32u;
+        }
+        cb += t[N] + cm;
+        t[N - 1] = static_cast<uint32_t>(cb);
+        t[N] = static_cast<uint32_t>(cb >> 32u);
+      }
+      for (int i{0}; i < N; ++i)
+        a.w[i] = t[i];
+      // t < 2 m, such that one subtraction suffices; if t does not fit into N limbs, the
+      // subtraction wraps around to the correct value
+      if (t[N] != 0 or geq(a, m))
         sub(a, m);
     }
 
-    // a = (a * b) mod m, requires a < m and b < m (shift-and-add, most significant bit of
-    // a first)
+    // r = base^n, base and r in Montgomery form
     template<int N>
-    TRNG_CUDA_ENABLE void mul_mod(limbs<N> &a, const limbs<N> &b, const limbs<N> &m) {
-      limbs<N> r;
-      for (int i{0}; i < N; ++i)
-        r.w[i] = 0;
-      for (int i{N - 1}; i >= 0; --i)
-        for (int k{31}; k >= 0; --k) {
-          add_mod(r, r, m);
-          if (((a.w[i] >> k) & 1u) != 0)
-            add_mod(r, b, m);
-        }
-      a = r;
-    }
-
-    // r = base^n mod m
-    template<int N>
-    TRNG_CUDA_ENABLE void pow_mod(limbs<N> &r, const limbs<N> &base, unsigned long long n,
-                                  const limbs<N> &m) {
+    TRNG_CUDA_ENABLE void mont_pow(limbs<N> &r, const limbs<N> &base, unsigned long long n,
+                                   const limbs<N> &m) {
       limbs<N> p{base};
+      // one in Montgomery form is 2^(32 N) - m; there is no carry, because m is odd
       for (int i{0}; i < N; ++i)
-        r.w[i] = 0;
-      r.w[0] = 1;
+        r.w[i] = ~m.w[i];
+      ++r.w[0];
       while (n != 0) {
         if ((n & 1u) != 0)
-          mul_mod(r, p, m);
+          mont_mul(r, p, m);
         n >>= 1u;
         if (n != 0)
-          mul_mod(p, p, m);
+          mont_mul(p, p, m);
       }
     }
 
-    // r = base^(2^s) mod m
+    // r = base^(2^s), base and r in Montgomery form
     template<int N>
-    TRNG_CUDA_ENABLE void pow2_mod(limbs<N> &r, const limbs<N> &base, unsigned s,
-                                   const limbs<N> &m) {
+    TRNG_CUDA_ENABLE void mont_pow2(limbs<N> &r, const limbs<N> &base, unsigned s,
+                                    const limbs<N> &m) {
       r = base;
       for (unsigned i{0}; i < s; ++i)
-        mul_mod(r, r, m);
+        mont_mul(r, r, m);
     }
 
   }  // namespace mwc_detail

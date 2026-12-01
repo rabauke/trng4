@@ -201,7 +201,8 @@ namespace trng {
     void step();
 
     // The state x + c*2^64 is an integer modulo m = A*2^64 - 1.  A step
-    // multiplies it by 2^-64 mod m, which is A, because A*2^64 = m + 1.
+    // multiplies it by 2^-64 mod m, which is 2^64 in Montgomery form (that is,
+    // multiplied by 2^128 modulo m).
     using limbs_type = mwc_detail::limbs<4>;
 
 
@@ -229,7 +230,7 @@ namespace trng {
     }
 
     TRNG_CUDA_ENABLE
-    static limbs_type step_multiplier() { return limbs_type{{lo32(mult), hi32(mult), 0u, 0u}}; }
+    static limbs_type step_multiplier() { return limbs_type{{0u, 0u, 1u, 0u}}; }
 
     TRNG_CUDA_ENABLE
     void jump_mul(const limbs_type &);
@@ -262,7 +263,7 @@ namespace trng {
   TRNG_CUDA_ENABLE
   inline void mwc128x::jump_mul(const limbs_type &r) {
     limbs_type s{{lo32(S.x), hi32(S.x), lo32(S.c), hi32(S.c)}};
-    mwc_detail::mul_mod(s, r, modulus());
+    mwc_detail::mont_mul(s, r, modulus());
     S.x = join(s.w[0], s.w[1]);
     S.c = join(s.w[2], s.w[3]);
   }
@@ -270,18 +271,18 @@ namespace trng {
   TRNG_CUDA_ENABLE
   inline void mwc128x::jump2(const unsigned int s) {
     limbs_type r;
-    mwc_detail::pow2_mod(r, step_multiplier(), s, modulus());
+    mwc_detail::mont_pow2(r, step_multiplier(), s, modulus());
     jump_mul(r);
   }
 
   TRNG_CUDA_ENABLE
   inline void mwc128x::jump(const unsigned long long s) {
-    if (s < 64) {  // stepping is faster for short distances
+    if (s < 256) {  // stepping is faster for short distances
       for (unsigned long long i{0}; i < s; ++i)
         step();
     } else {
       limbs_type r;
-      mwc_detail::pow_mod(r, step_multiplier(), s, modulus());
+      mwc_detail::mont_pow(r, step_multiplier(), s, modulus());
       jump_mul(r);
     }
   }
