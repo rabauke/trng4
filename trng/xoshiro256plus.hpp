@@ -197,17 +197,50 @@ namespace trng {
       result_type c[4]{0, 0, 0, 0};
 
       TRNG_CUDA_ENABLE
-      result_type &operator[](const int i) { return c[i]; }
+      constexpr result_type &operator[](const int i) { return c[i]; }
 
       TRNG_CUDA_ENABLE
-      const result_type &operator[](const int i) const { return c[i]; }
+      constexpr const result_type &operator[](const int i) const { return c[i]; }
     };
+
+    struct byte_reduction_table {
+      polynomial entry[256];
+
+      TRNG_CUDA_ENABLE
+      static constexpr polynomial shift_left(polynomial a, const unsigned int bits) {
+        for (unsigned int i{0}; i < bits; ++i) {
+          a.c[3] = (a.c[3] << 1u) | (a.c[2] >> 63u);
+          a.c[2] = (a.c[2] << 1u) | (a.c[1] >> 63u);
+          a.c[1] = (a.c[1] << 1u) | (a.c[0] >> 63u);
+          a.c[0] <<= 1u;
+        }
+        return a;
+      }
+
+      constexpr byte_reduction_table() : entry{} {
+        // The 256 low-order coefficients of the characteristic polynomial of xoshiro256.
+        // Its degree is 241, so multiplying by any byte (degree <= 7) fits in 256 bits.
+        constexpr polynomial p0{{0x9d116f2bb0f0f001ull, 0x0280002bcefd1a5eull,
+                                 0x04b4edcf26259f85ull, 0x0003c03c3f3ecb19ull}};
+        polynomial shifted[8];
+        for (unsigned int b{0}; b < 8; ++b)
+          shifted[b] = shift_left(p0, b);
+        for (unsigned int n{0}; n < 256; ++n)
+          for (unsigned int b{0}; b < 8; ++b)
+            if ((n >> b) & 1u)
+              for (int w{0}; w < 4; ++w)
+                entry[n].c[w] ^= shifted[b].c[w];
+      }
+    };
+
+    TRNG_CUDA_ENABLE
+    static result_type spread_bits(uint32_t);
 
     TRNG_CUDA_ENABLE
     static void mul_x(polynomial &);
 
     TRNG_CUDA_ENABLE
-    static void mul_mod(polynomial &, const polynomial &);
+    static void square_mod(polynomial &);
 
     TRNG_CUDA_ENABLE
     void jump_poly(const polynomial &);
@@ -239,58 +272,87 @@ namespace trng {
 
   // Parallel random number generator concept
 
+  // Interleave zeros between the 32 bits of v to square a 32-bit F_2 polynomial.
+  TRNG_CUDA_ENABLE
+  inline xoshiro256plus::result_type xoshiro256plus::spread_bits(const uint32_t v) {
+    result_type x{v};
+    x = (x | (x << 16u)) & 0x0000ffff0000ffffull;
+    x = (x | (x << 8u)) & 0x00ff00ff00ff00ffull;
+    x = (x | (x << 4u)) & 0x0f0f0f0f0f0f0f0full;
+    x = (x | (x << 2u)) & 0x3333333333333333ull;
+    x = (x | (x << 1u)) & 0x5555555555555555ull;
+    return x;
+  }
+
   // Multiply a by x modulo p. The four words store coefficients in increasing degree order;
   // when the x^256 term appears, reduce it using the characteristic polynomial p.
   TRNG_CUDA_ENABLE
   inline void xoshiro256plus::mul_x(polynomial &a) {
     // The 256 low-order coefficients of the characteristic polynomial of xoshiro256.
-    const polynomial p{0x9d116f2bb0f0f001u, 0x0280002bcefd1a5eu, 0x04b4edcf26259f85u,
-                       0x0003c03c3f3ecb19u};
-    const result_type carry{a[3] >> 63u};
-    a[3] = (a[3] << 1u) | (a[2] >> 63u);
-    a[2] = (a[2] << 1u) | (a[1] >> 63u);
-    a[1] = (a[1] << 1u) | (a[0] >> 63u);
-    a[0] <<= 1u;
-    if (carry != 0)
-      for (int i{0}; i < 4; ++i)
-        a[i] ^= p[i];
+    const polynomial p{{0x9d116f2bb0f0f001ull, 0x0280002bcefd1a5eull,
+                        0x04b4edcf26259f85ull, 0x0003c03c3f3ecb19ull}};
+    const result_type mask{result_type(0) - (a[3] >> 63u)};
+    a[3] = ((a[3] << 1u) | (a[2] >> 63u)) ^ (p[3] & mask);
+    a[2] = ((a[2] << 1u) | (a[1] >> 63u)) ^ (p[2] & mask);
+    a[1] = ((a[1] << 1u) | (a[0] >> 63u)) ^ (p[1] & mask);
+    a[0] = (a[0] << 1u) ^ (p[0] & mask);
   }
 
-  // Multiply a by b modulo p using Horner's rule on a's coefficients. In F_2, addition is XOR.
+  // Square a modulo p in F_2[x]: (sum a_k x^k)^2 = sum a_k x^(2k), then reduce the upper
+  // 256 bits modulo x^256 + p one byte at a time using precomputed multiples of p.
   TRNG_CUDA_ENABLE
-  inline void xoshiro256plus::mul_mod(polynomial &a, const polynomial &b) {
-    polynomial r;
-    for (int k{255}; k >= 0; --k) {
-      mul_x(r);
-      if ((a[k / 64] >> (k % 64)) & 1u)
-        for (int i{0}; i < 4; ++i)
-          r[i] ^= b[i];
+  inline void xoshiro256plus::square_mod(polynomial &a) {
+    static constexpr byte_reduction_table tbl{};
+    const result_type s0{spread_bits(static_cast<uint32_t>(a[0]))};
+    const result_type s1{spread_bits(static_cast<uint32_t>(a[0] >> 32u))};
+    const result_type s2{spread_bits(static_cast<uint32_t>(a[1]))};
+    const result_type s3{spread_bits(static_cast<uint32_t>(a[1] >> 32u))};
+    result_type r0{spread_bits(static_cast<uint32_t>(a[2]))};
+    result_type r1{spread_bits(static_cast<uint32_t>(a[2] >> 32u))};
+    result_type r2{spread_bits(static_cast<uint32_t>(a[3]))};
+    result_type r3{spread_bits(static_cast<uint32_t>(a[3] >> 32u))};
+    for (int i{0}; i < 32; ++i) {
+      const polynomial &red{tbl.entry[r3 >> 56u]};
+      r3 = ((r3 << 8u) | (r2 >> 56u)) ^ red[3];
+      r2 = ((r2 << 8u) | (r1 >> 56u)) ^ red[2];
+      r1 = ((r1 << 8u) | (r0 >> 56u)) ^ red[1];
+      r0 = (r0 << 8u) ^ red[0];
     }
-    for (int i{0}; i < 4; ++i)
-      a[i] = r[i];
+    a[0] = r0 ^ s0;
+    a[1] = r1 ^ s1;
+    a[2] = r2 ^ s2;
+    a[3] = r3 ^ s3;
   }
 
   // Apply poly to the state: coefficient k selects the state after k transitions, and XOR
   // combines the selected states. For a jump by n steps, poly is x^n mod p.
   TRNG_CUDA_ENABLE
   inline void xoshiro256plus::jump_poly(const polynomial &poly) {
-    polynomial t;
-    for (int k{0}; k < 256; ++k) {
-      if ((poly[k / 64] >> (k % 64)) & 1u)
-        for (int i{0}; i < 4; ++i)
-          t[i] ^= S.r[i];
-      step();
+    result_type t0{0}, t1{0}, t2{0}, t3{0};
+    for (int w{0}; w < 4; ++w) {
+      result_type word{poly[w]};
+      for (int b{0}; b < 64; ++b) {
+        const result_type mask{result_type(0) - (word & 1u)};
+        t0 ^= S.r[0] & mask;
+        t1 ^= S.r[1] & mask;
+        t2 ^= S.r[2] & mask;
+        t3 ^= S.r[3] & mask;
+        step();
+        word >>= 1u;
+      }
     }
-    for (int i{0}; i < 4; ++i)
-      S.r[i] = t[i];
+    S.r[0] = t0;
+    S.r[1] = t1;
+    S.r[2] = t2;
+    S.r[3] = t3;
   }
 
   TRNG_CUDA_ENABLE
   inline void xoshiro256plus::jump2(const unsigned int s) {
     // Repeated squaring gives x^(2^s) mod p, the polynomial for a jump of 2^s steps.
-    polynomial poly{2, 0, 0, 0};  // x
+    polynomial poly{{2, 0, 0, 0}};  // x
     for (unsigned int i{0}; i < s; ++i)
-      mul_mod(poly, poly);
+      square_mod(poly);
     jump_poly(poly);
   }
 
@@ -301,12 +363,12 @@ namespace trng {
         step();
     } else {
       // Binary exponentiation computes x^s mod p, the polynomial for a jump of s steps.
-      polynomial poly{1, 0, 0, 0};
+      polynomial poly{{1, 0, 0, 0}};
       int k{63};
       while (((s >> k) & 1u) == 0)
         --k;
       for (; k >= 0; --k) {
-        mul_mod(poly, poly);
+        square_mod(poly);
         if ((s >> k) & 1u)
           mul_x(poly);
       }
