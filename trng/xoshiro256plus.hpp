@@ -194,43 +194,86 @@ namespace trng {
     // https://prng.di.unimi.it/f2x.c).
 
     struct polynomial {
-      result_type c[4]{0, 0, 0, 0};
+      result_type c[4];
 
       TRNG_CUDA_ENABLE
-      constexpr result_type &operator[](const int i) { return c[i]; }
+      constexpr polynomial() : c{0, 0, 0, 0} {}
+
+      TRNG_CUDA_ENABLE
+      constexpr polynomial(const result_type c0, const result_type c1, const result_type c2,
+                           const result_type c3)
+          : c{c0, c1, c2, c3} {}
+
+      TRNG_CUDA_ENABLE
+      result_type &operator[](const int i) { return c[i]; }
 
       TRNG_CUDA_ENABLE
       constexpr const result_type &operator[](const int i) const { return c[i]; }
+    };
+
+    template<unsigned int... Is>
+    struct index_seq {};
+
+    template<typename A, typename B>
+    struct concat_seq;
+
+    template<unsigned int... As, unsigned int... Bs>
+    struct concat_seq<index_seq<As...>, index_seq<Bs...>> {
+      using type = index_seq<As..., (static_cast<unsigned int>(sizeof...(As)) + Bs)...>;
+    };
+
+    template<unsigned int N, typename = void>
+    struct make_index_seq : concat_seq<typename make_index_seq<N / 2u>::type,
+                                       typename make_index_seq<N - N / 2u>::type> {};
+
+    template<typename Dummy>
+    struct make_index_seq<0u, Dummy> {
+      using type = index_seq<>;
+    };
+
+    template<typename Dummy>
+    struct make_index_seq<1u, Dummy> {
+      using type = index_seq<0u>;
     };
 
     struct byte_reduction_table {
       polynomial entry[256];
 
       TRNG_CUDA_ENABLE
-      static constexpr polynomial shift_left(polynomial a, const unsigned int bits) {
-        for (unsigned int i{0}; i < bits; ++i) {
-          a.c[3] = (a.c[3] << 1u) | (a.c[2] >> 63u);
-          a.c[2] = (a.c[2] << 1u) | (a.c[1] >> 63u);
-          a.c[1] = (a.c[1] << 1u) | (a.c[0] >> 63u);
-          a.c[0] <<= 1u;
-        }
-        return a;
+      static constexpr polynomial shift_left1(const polynomial &a) {
+        return polynomial(a.c[0] << 1u, (a.c[1] << 1u) | (a.c[0] >> 63u),
+                          (a.c[2] << 1u) | (a.c[1] >> 63u), (a.c[3] << 1u) | (a.c[2] >> 63u));
       }
 
-      constexpr byte_reduction_table() : entry{} {
+      TRNG_CUDA_ENABLE
+      static constexpr polynomial xor_poly(const polynomial &a, const polynomial &b) {
+        return polynomial(a.c[0] ^ b.c[0], a.c[1] ^ b.c[1], a.c[2] ^ b.c[2], a.c[3] ^ b.c[3]);
+      }
+
+      TRNG_CUDA_ENABLE
+      static constexpr polynomial build_entry(const unsigned int n, const unsigned int bit,
+                                              const polynomial &p) {
+        return bit == 8u ? polynomial()
+                         : xor_poly(((n >> bit) & 1u) ? p : polynomial(),
+                                    build_entry(n, bit + 1u, shift_left1(p)));
+      }
+
+      TRNG_CUDA_ENABLE
+      static constexpr polynomial make_entry(const unsigned int n) {
         // The 256 low-order coefficients of the characteristic polynomial of xoshiro256.
         // Its degree is 241, so multiplying by any byte (degree <= 7) fits in 256 bits.
-        constexpr polynomial p0{{0x9d116f2bb0f0f001ull, 0x0280002bcefd1a5eull,
-                                 0x04b4edcf26259f85ull, 0x0003c03c3f3ecb19ull}};
-        polynomial shifted[8];
-        for (unsigned int b{0}; b < 8; ++b)
-          shifted[b] = shift_left(p0, b);
-        for (unsigned int n{0}; n < 256; ++n)
-          for (unsigned int b{0}; b < 8; ++b)
-            if ((n >> b) & 1u)
-              for (int w{0}; w < 4; ++w)
-                entry[n].c[w] ^= shifted[b].c[w];
+        return build_entry(n, 0u,
+                           polynomial(0x9d116f2bb0f0f001ull, 0x0280002bcefd1a5eull,
+                                      0x04b4edcf26259f85ull, 0x0003c03c3f3ecb19ull));
       }
+
+      template<unsigned int... Is>
+      TRNG_CUDA_ENABLE
+      constexpr byte_reduction_table(index_seq<Is...>) : entry{make_entry(Is)...} {}
+
+      TRNG_CUDA_ENABLE
+      constexpr byte_reduction_table()
+          : byte_reduction_table(typename make_index_seq<256u>::type()) {}
     };
 
     TRNG_CUDA_ENABLE
@@ -289,8 +332,8 @@ namespace trng {
   TRNG_CUDA_ENABLE
   inline void xoshiro256plus::mul_x(polynomial &a) {
     // The 256 low-order coefficients of the characteristic polynomial of xoshiro256.
-    const polynomial p{{0x9d116f2bb0f0f001ull, 0x0280002bcefd1a5eull,
-                        0x04b4edcf26259f85ull, 0x0003c03c3f3ecb19ull}};
+    const polynomial p{0x9d116f2bb0f0f001ull, 0x0280002bcefd1a5eull, 0x04b4edcf26259f85ull,
+                       0x0003c03c3f3ecb19ull};
     const result_type mask{result_type(0) - (a[3] >> 63u)};
     a[3] = ((a[3] << 1u) | (a[2] >> 63u)) ^ (p[3] & mask);
     a[2] = ((a[2] << 1u) | (a[1] >> 63u)) ^ (p[2] & mask);
@@ -350,7 +393,7 @@ namespace trng {
   TRNG_CUDA_ENABLE
   inline void xoshiro256plus::jump2(const unsigned int s) {
     // Repeated squaring gives x^(2^s) mod p, the polynomial for a jump of 2^s steps.
-    polynomial poly{{2, 0, 0, 0}};  // x
+    polynomial poly{2, 0, 0, 0};  // x
     for (unsigned int i{0}; i < s; ++i)
       square_mod(poly);
     jump_poly(poly);
@@ -363,7 +406,7 @@ namespace trng {
         step();
     } else {
       // Binary exponentiation computes x^s mod p, the polynomial for a jump of s steps.
-      polynomial poly{{1, 0, 0, 0}};
+      polynomial poly{1, 0, 0, 0};
       int k{63};
       while (((s >> k) & 1u) == 0)
         --k;
